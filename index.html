@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="會考模擬題庫">
+  <title>國中會考模擬試題庫</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 20px 56px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .refresh-btn {
+      flex-shrink: 0;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.97);
+      background-color: #f3f4f6;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .status-bar {
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .exam-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .exam-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .exam-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+    }
+
+    .exam-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .badge-nature { background: #dcfce7; color: #166534; }
+    .badge-chinese { background: #fee2e2; color: #991b1b; }
+    .badge-social { background: #fef3c7; color: #92400e; }
+    .badge-math { background: #dbeafe; color: #1e40af; }
+    .badge-english { background: #f3e8ff; color: #6b21a8; }
+    .badge-other { background: #e5e7eb; color: #374151; }
+
+    .date-tag {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .exam-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .start-btn {
+      flex-shrink: 0;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .state-box {
+      padding: 32px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .state-box.error {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .tip-box {
+      margin-top: 28px;
+      padding: 16px 20px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #1e3a8a;
+    }
+
+    @media (max-width: 560px) {
+      header {
+        flex-direction: column;
+      }
+      .exam-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .start-btn {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>國中會考模擬試題庫</h1>
+        <p class="subtitle">點選下方科目即可開始作答，交卷後記得匯出錯題找 Gemini 檢討觀念。</p>
+      </div>
+      <button id="refresh-btn" class="refresh-btn" type="button">重新整理</button>
+    </header>
+
+    <div id="filter-bar" class="filter-bar" hidden></div>
+    <div id="status-bar" class="status-bar"></div>
+    <main id="exam-list" class="exam-list">
+      <div class="state-box">正在自動讀取最新考卷清單…</div>
+    </main>
+
+    <div class="tip-box">
+      <strong>檢討提醒：</strong>寫完按下交卷後，將錯題複製或下載，貼給「觀念除錯家教」Gem 逐題打通盲點，別直接死背答案。
+    </div>
+  </div>
+
+  <script>
+    // 若在電腦本機直接開 index.html 預覽時的備用設定（上傳到 GitHub Pages 後會自動偵測，無需修改）
+    const DEFAULT_OWNER = "zeic1105";
+    const DEFAULT_REPO = "exam";
+
+    // 科目自動辨識規則（只要檔名包含對應關鍵字，就會自動上色與分類）
+    const SUBJECT_RULES = [
+      { key: "自然", keywords: ["自然", "理化", "生物", "地科"], badgeClass: "badge-nature" },
+      { key: "國文", keywords: ["國文"], badgeClass: "badge-chinese" },
+      { key: "社會", keywords: ["社會", "歷史", "地理", "公民"], badgeClass: "badge-social" },
+      { key: "數學", keywords: ["數學"], badgeClass: "badge-math" },
+      { key: "英文", keywords: ["英文", "英語"], badgeClass: "badge-english" }
+    ];
+
+    let allExams = [];
+    let currentFilter = "全部";
+
+    const listEl = document.getElementById("exam-list");
+    const filterBarEl = document.getElementById("filter-bar");
+    const statusBarEl = document.getElementById("status-bar");
+    const refreshBtn = document.getElementById("refresh-btn");
+
+    function detectRepo() {
+      const host = window.location.hostname;
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        const firstPart = pathParts[0];
+        const repo = (firstPart && !firstPart.toLowerCase().endsWith(".html"))
+          ? firstPart
+          : `${owner}.github.io`;
+        return { owner, repo };
+      }
+
+      return { owner: DEFAULT_OWNER, repo: DEFAULT_REPO };
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseExamFile(fileName) {
+      const baseName = fileName.replace(/\.html$/i, "");
+
+      // 解析開頭 8 碼日期（例如 20261212_國中會考模擬試題_自然）
+      let date = "";
+      let sortKey = "00000000";
+      let displayTitle = baseName;
+
+      const dateMatch = baseName.match(/^(\d{4})(\d{2})(\d{2})[_\-\s]*(.*)$/);
+      if (dateMatch) {
+        date = `${dateMatch[1]}/${dateMatch[2]}/${dateMatch[3]}`;
+        sortKey = `${dateMatch[1]}${dateMatch[2]}${dateMatch[3]}`;
+        displayTitle = dateMatch[4] || baseName;
+      }
+
+      displayTitle = displayTitle.replace(/_/g, " ").trim();
+
+      // 辨識科目
+      let subject = "綜合";
+      let badgeClass = "badge-other";
+      for (const rule of SUBJECT_RULES) {
+        if (rule.keywords.some((kw) => baseName.includes(kw))) {
+          subject = rule.key;
+          badgeClass = rule.badgeClass;
+          break;
+        }
+      }
+
+      return {
+        file: fileName,
+        date,
+        sortKey,
+        subject,
+        badgeClass,
+        title: displayTitle
+      };
+    }
+
+    function renderFilters() {
+      const subjects = ["全部", ...new Set(allExams.map((item) => item.subject))];
+      if (subjects.length <= 2) {
+        filterBarEl.hidden = true;
+        return;
+      }
+
+      filterBarEl.hidden = false;
+      filterBarEl.innerHTML = "";
+
+      subjects.forEach((subject) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `filter-btn${subject === currentFilter ? " active" : ""}`;
+        const count = subject === "全部"
+          ? allExams.length
+          : allExams.filter((item) => item.subject === subject).length;
+        btn.textContent = `${subject} (${count})`;
+
+        btn.addEventListener("click", () => {
+          currentFilter = subject;
+          renderFilters();
+          renderExamList();
+        });
+
+        filterBarEl.appendChild(btn);
+      });
+    }
+
+    function renderExamList() {
+      const filtered = currentFilter === "全部"
+        ? allExams
+        : allExams.filter((item) => item.subject === currentFilter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="state-box">目前沒有找到符合條件的試題檔案。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+
+      filtered.forEach((exam) => {
+        const card = document.createElement("a");
+        card.className = "exam-card";
+        card.href = encodeURIComponent(exam.file);
+
+        const dateHtml = exam.date ? `<span class="date-tag">${escapeHtml(exam.date)}</span>` : "";
+
+        card.innerHTML = `
+          <div class="card-left">
+            <div class="meta-row">
+              <span class="badge ${exam.badgeClass}">${escapeHtml(exam.subject)}</span>
+              ${dateHtml}
+            </div>
+            <div class="exam-title">${escapeHtml(exam.title)}</div>
+          </div>
+          <div class="start-btn">開始測驗</div>
+        `;
+
+        listEl.appendChild(card);
+      });
+    }
+
+    async function loadExams(forceReload = false) {
+      const { owner, repo } = detectRepo();
+      const cacheKey = `exam_list_cache_${owner}_${repo}`;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents`;
+
+      listEl.innerHTML = `<div class="state-box">正在自動讀取最新考卷清單…</div>`;
+      statusBarEl.textContent = "";
+
+      try {
+        const response = await fetch(apiUrl, {
+          headers: { "Accept": "application/vnd.github.v3+json" },
+          cache: forceReload ? "no-store" : "default"
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const files = await response.json();
+        const examFiles = files
+          .filter((item) =>
+            item.type === "file" &&
+            item.name.toLowerCase().endsWith(".html") &&
+            item.name.toLowerCase() !== "index.html"
+          )
+          .map((item) => parseExamFile(item.name))
+          .sort((a, b) => b.sortKey.localeCompare(a.sortKey) || a.file.localeCompare(b.file, "zh-Hant"));
+
+        allExams = examFiles;
+        localStorage.setItem(cacheKey, JSON.stringify({
+          updatedAt: Date.now(),
+          exams: examFiles
+        }));
+
+        statusBarEl.textContent = `共載入 ${allExams.length} 份試題（自動同步自 GitHub）`;
+        renderFilters();
+        renderExamList();
+      } catch (err) {
+        // 若遇到斷網或 GitHub API 頻率限制，自動改用上次快取清單
+        const cachedRaw = localStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          allExams = cached.exams || [];
+          statusBarEl.textContent = `目前顯示暫存清單（共 ${allExams.length} 份），稍後可按「重新整理」同步最新試題`;
+          renderFilters();
+          renderExamList();
+          return;
+        }
+
+        filterBarEl.hidden = true;
+        listEl.innerHTML = `
+          <div class="state-box error">
+            <strong>無法讀取考卷清單（${escapeHtml(err.message)}）</strong><br>
+            請確認 GitHub 專案權限為 Public，且剛上傳完畢請稍候 1 分鐘後再按「重新整理」。
+          </div>
+        `;
+      }
+    }
+
+    refreshBtn.addEventListener("click", () => loadExams(true));
+    loadExams();
+  </script>
+</body>
+</html>
