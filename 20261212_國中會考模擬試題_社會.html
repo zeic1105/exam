@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20261212 國中教育會考模擬試題（社會科・第 1 週）</title>
+<style>
+  :root {
+    --primary: #1E4E79;
+    --accent: #2B6CB0;
+    --badge-bg: #EBF8FF;
+    --bg: #F6F7FB;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --ok-bg: #ECFDF5;
+    --ok-border: #10B981;
+    --ok-text: #065F46;
+    --err-bg: #FEF2F2;
+    --err-border: #EF4444;
+    --err-text: #991B1B;
+    --warn-bg: #FFFBEB;
+    --warn-border: #F59E0B;
+    --font-size: 16px;
+  }
+  body.dark {
+    --bg: #111827;
+    --card: #1F2937;
+    --text: #F3F4F6;
+    --muted: #9CA3AF;
+    --border: #374151;
+    --badge-bg: #2D3748;
+    --ok-bg: #064E3B;
+    --ok-text: #A7F3D0;
+    --err-bg: #7F1D1D;
+    --err-text: #FECACA;
+    --warn-bg: #78350F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--font-size);
+    line-height: 1.75;
+    padding-bottom: 80px;
+  }
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.12rem;
+    letter-spacing: 0.5px;
+  }
+  .brand .sub {
+    font-size: 0.8rem;
+    opacity: 0.9;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.16);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.32); }
+  .container {
+    max-width: 960px;
+    margin: 20px auto;
+    padding: 0 14px;
+  }
+  .intro-card, .result-card, .q-card, .group-banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .intro-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .meta-tag {
+    background: var(--badge-bg);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  body.dark .meta-tag { color: #93C5FD; }
+  .nav-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .nav-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .nav-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .nav-dot.flagged::after {
+    content: "★";
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    font-size: 11px;
+    color: #F59E0B;
+  }
+  .nav-dot.correct { background: #10B981; color: #fff; border-color: #10B981; }
+  .nav-dot.wrong { background: #EF4444; color: #fff; border-color: #EF4444; }
+  .group-banner {
+    border-left: 6px solid var(--accent);
+    background: var(--card);
+  }
+  .group-title {
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+  }
+  .passage-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 8px;
+    white-space: normal;
+  }
+  .passage-box table, .q-stem table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.92rem;
+  }
+  .passage-box th, .passage-box td, .q-stem th, .q-stem td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .passage-box th, .q-stem th {
+    background: var(--badge-bg);
+    font-weight: 700;
+  }
+  .svg-wrap {
+    margin: 12px 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 6px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .q-num-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: var(--primary);
+  }
+  body.dark .q-num-badge { color: #93C5FD; }
+  .q-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .q-tag {
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .flag-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+  .flag-btn.active {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: #B45309;
+    font-weight: 700;
+  }
+  .q-stem {
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .opt-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .opt-label:hover { border-color: var(--primary); background: var(--badge-bg); }
+  .opt-label input { margin-top: 5px; transform: scale(1.15); cursor: pointer; }
+  .opt-label.selected { border-color: var(--primary); background: var(--badge-bg); font-weight: 600; }
+  .opt-label.correct-opt { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); font-weight: 700; }
+  .opt-label.wrong-opt { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); font-weight: 700; }
+  .explanation {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 5px solid var(--primary);
+    background: var(--bg);
+    font-size: 0.94rem;
+  }
+  .explanation.show { display: block; }
+  .exp-status {
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .exp-status.ok { color: #059669; }
+  .exp-status.err { color: #DC2626; }
+  .submit-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    z-index: 95;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-secondary {
+    background: #10B981;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.dark .btn-outline { color: #93C5FD; border-color: #93C5FD; }
+  .result-card {
+    display: none;
+    border: 2px solid var(--primary);
+  }
+  .result-card.show { display: block; }
+  .score-hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  body.dark .stat-val { color: #93C5FD; }
+  .stat-lbl { font-size: 0.82rem; color: var(--muted); }
+  .gemini-export-box {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(16,185,129,0.08));
+    border: 1.5px solid #3B82F6;
+  }
+  .gemini-export-box h3 {
+    margin: 0 0 8px 0;
+    color: #1D4ED8;
+  }
+  body.dark .gemini-export-box h3 { color: #93C5FD; }
+  .export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .prompt-preview {
+    width: 100%;
+    min-height: 180px;
+    font-family: Consolas, "Noto Sans TC", monospace;
+    font-size: 0.85rem;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    resize: vertical;
+  }
+  .domain-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.92rem;
+  }
+  .domain-table th, .domain-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .domain-table th { background: var(--badge-bg); }
+  .toast {
+    position: fixed;
+    top: 75px;
+    right: 20px;
+    background: #111827;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 600px) {
+    header.topbar { padding: 10px 12px; }
+    .intro-card, .q-card, .group-banner, .result-card { padding: 15px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1 id="examTitle">20261212 國中教育會考模擬試題（社會科・第 1 週）</h1>
+    <div class="sub" id="examSubtitle">108 課綱素養導向 × 近五年會考趨勢 × 2026 時事整合</div>
+  </div>
+  <div class="controls">
+    <span class="pill" id="timerDisplay">⏱ 35:00</span>
+    <span class="pill" id="progressDisplay">0 / 0</span>
+    <button class="ctrl-btn" onclick="changeFont(1)">A+</button>
+    <button class="ctrl-btn" onclick="changeFont(-1)">A-</button>
+    <button class="ctrl-btn" onclick="toggleDark()">🌓 深淺色</button>
+  </div>
+</header>
+
+<div class="toast" id="toast">已複製！</div>
+
+<main class="container">
+  <section class="intro-card">
+    <div style="font-weight:800;font-size:1.05rem;">📌 本週測驗說明與命題範圍</div>
+    <p id="examIntro" style="margin:6px 0 10px 0;"></p>
+    <div class="intro-meta" id="introMeta"></div>
+    <div style="margin-top:12px;font-size:0.86rem;color:var(--muted);">
+      💡 作答技巧：不確定的題目可按右上角「★ 標記待查」，交卷後可連同錯題一起「一鍵複製給 Gemini 家教」幫你把觀念徹底補齊！
+    </div>
+    <div class="nav-grid" id="navGrid"></div>
+  </section>
+
+  <section class="result-card" id="resultCard">
+    <h2 style="margin:0 0 8px 0;">📊 測驗結果與會考等級落點預估</h2>
+    <div class="score-hero" id="scoreHero"></div>
+    <div id="domainBreakdown"></div>
+
+    <div class="gemini-export-box">
+      <h3>🤖 匯出錯題給 Gemini 糾正觀念（已內建金牌會考家教提示詞）</h3>
+      <p style="margin:4px 0 8px 0;font-size:0.9rem;">
+        按下下方按鈕後，系統會自動把<strong>「蘇格拉底式會考家教教學提示詞 ＋ 你的錯題完整題幹、選項、你選的錯誤答案、正確答案與考點」</strong>打包好！直接打開一般 Gemini 對話框貼上（Ctrl+V），就能一題一題把觀念補到懂！
+      </p>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.9rem;cursor:pointer;">
+        <input type="checkbox" id="includeFlagged" checked onchange="refreshExportPrompt()">
+        同時匯出「標記 ★ 待查但猜對」的題目（推薦勾選，避免考場運氣好卻觀念不穩）
+      </label>
+      <div class="export-actions">
+        <button class="btn-secondary" onclick="copyWrongPrompt()">📋 一鍵複製錯題（直接貼到 Gemini）</button>
+        <button class="btn-outline" onclick="downloadWrongPrompt()">💾 下載錯題 TXT 檔</button>
+        <button class="ctrl-btn" style="color:var(--text);border-color:var(--border);" onclick="toggleWrongOnly()">🔍 切換只看錯題／全部題目</button>
+      </div>
+      <textarea class="prompt-preview" id="promptPreview" readonly></textarea>
+    </div>
+  </section>
+
+  <div id="questionsRoot"></div>
+</main>
+
+<div class="submit-bar" id="submitBar">
+  <span id="bottomStatus" style="font-size:0.92rem;font-weight:600;">尚未作答</span>
+  <button class="btn-primary" id="submitBtn" onclick="submitExam()">✅ 交卷批改並分析錯題</button>
+  <button class="btn-outline" id="resetBtn" style="display:none;" onclick="resetExam()">🔄 重新作答</button>
+</div>
+
+<script>
+const EXAM = {"title": "20261212 國中教育會考模擬試題（社會科・第 1 週）", "subject": "社會", "date": "20261212", "suggested_minutes": 35, "intro": "本卷依據 111–115 年國中教育會考社會科命題比例精編（共 20 題：歷史 7 題、地理 6 題、公民 7 題，內含等高線地圖、南半球氣候圖與兩組跨科整合題組），融入 2026 台灣首徵碳費與歐盟 CBAM、超高齡社會、關稅供應鏈重組、水資源分配與憲法法庭兒少釋憲等時事素養情境。", "groups": [{"id": "S_G1", "title": "題組一（第 15～17 題・史地公跨科整合）：台灣「碳有價」時代與歐盟 CBAM 碳關稅", "content_html": "<p>2026 年 5 月台灣完成首波「碳費」申報繳納，共計 461 家年排碳逾 2.5 萬公噸之工廠繳納約 49.7 億元，其中半導體業佔比近 45%，正式宣告台灣邁入「碳有價」時代。同時，歐盟於 2026 年實施「碳邊境調整機制（CBAM）」，對進口之高碳排產品（如鋼鐵、鋁、水泥等）課徵碳關稅；經跨部會確認，台灣企業在國內繳納的碳費可折抵歐盟 CBAM 費用，並若提出「自主減量計畫」還可適用較低優惠費率。</p><table><thead><tr><th>項目</th><th>徵收前（零碳價時期）</th><th>2026 徵收碳費＋優惠費率機制</th></tr></thead><tbody><tr><td>工廠排放 CO₂ 對氣候與民眾健康之損害</td><td>由全體社會共同承擔</td><td>由排碳工廠依排放量付費</td></tr><tr><td>企業投資節能減碳設備之意願</td><td>偏低（因設備昂貴）</td><td>顯著提高（為爭取優惠費率並抵減歐盟碳關稅）</td></tr><tr><td>高耗能外銷歐洲產品之競爭力關鍵</td><td>單純比拚低價量產</td><td>低碳製程＋綠電比例成為新門檻</td></tr></tbody></table>"}, {"id": "S_G2", "title": "題組二（第 18～20 題・史地公跨科整合）：全球關稅波動、歷史鏡鑑與台灣產業布局", "content_html": "<p>2026 年全球經貿面臨美國關稅政策調整與地緣政治張力，多家台灣科技與製造大廠陸續評估將部分產線移往美國、日本或東南亞設廠，以降低單一關稅壁壘風險。學者同時提醒，歷史上 1929 年爆發全球經濟大恐慌後，各國亦曾競相大幅提高關稅、實施貿易保護主義，結果反使國際貿易雪崩式萎縮，讓經濟危機雪上加霜。下表為假設甲、乙兩國在相同資源下，每日單獨生產晶片與電動自行車之產能比較：</p><table><thead><tr><th>國家</th><th>每日專注生產「高階晶片」</th><th>每日專注生產「電動自行車」</th></tr></thead><tbody><tr><td>甲國</td><td>100 顆</td><td>50 輛</td></tr><tr><td>乙國</td><td>40 顆</td><td>40 輛</td></tr></tbody></table>"}], "questions": [{"number": 1, "group_id": null, "domain": "歷史（臺灣史）", "concept_tag": "清領開港前後經濟重心轉移", "difficulty": "基礎", "current_event_ref": "", "stem": "1860 年代以後，臺灣淡水與打狗（高雄）等港口陸續開放對外通商，洋行進駐收購農林產物。下列哪一項最符合「臺灣開港通商後」出現的歷史變遷？", "options": {"A": "臺灣外銷主力由稻米與鹿皮，轉變為茶葉、蔗糖與樟腦三大商品，經濟與政治重心逐漸北移。", "B": "荷蘭東印度公司首度在臺南興建熱蘭遮城，開始將臺灣納入全球海運貿易網。", "C": "臺灣總督府開始推動「工業日本、農業臺灣」政策，興建嘉南大圳增加稻米出口日本。", "D": "政府實施三七五減租與耕者有其田，大幅提升佃農生產意願與農村所得。"}, "answer": "A", "explanation": "1860 年因英法聯軍《天津條約／北京條約》臺灣開港通商，北部丘陵盛產的茶葉、樟腦與南部蔗糖成為出口三寶，帶動臺北興起與政治重心北移，選 (A)。(B) 荷治時期 17 世紀；(C) 日治時期；(D) 戰後民國時期。", "trap_note": "臺灣史最重要的時間分水嶺之一就是「1860 開港通商」：北茶樟腦、南糖米、重心北移！"}, {"number": 2, "group_id": null, "domain": "歷史（臺灣史）", "concept_tag": "日治時期三階段與臺灣文化協會", "difficulty": "中階", "current_event_ref": "2026 臺灣文化協會 105 週年", "stem": "2026 年適逢「臺灣文化協會」成立 105 週年。回顧 1921 年林獻堂、蔣渭水等人創立該協會的歷史背景，當時臺灣總督府推行的治臺方針與協會主要活動分別為何？", "options": {"A": "無方針主義 ／ 組織武裝民兵發動噍吧哖事件推翻殖民政府", "B": "內地延長主義 ／ 透過演講會、讀報社與夏季學校啟迪民智、爭取議會自治", "C": "皇民化運動 ／ 全面要求臺灣人改日本姓名、說國語並參加志願兵", "D": "戒嚴體制 ／ 推動地方自治選舉與解嚴後的政黨輪替"}, "answer": "B", "explanation": "1921 年正值第一次世界大戰後民族自決思潮興起，日本在臺灣改採文官總督與「內地延長主義」（1919–1936），臺灣知識分子轉以非武裝文化啟蒙與臺灣議會設置請願運動爭取權益，選 (B)。(A) 噍吧哖事件為 1915 年；(C) 皇民化為 1937 年中日戰爭爆發後；(D) 為戰後時期。", "trap_note": "日治三階段必背年份錨點：1895–1919 初期武裝抗日 → 1919–1936 內地延長（文協 1921）→ 1937–1945 皇民化！"}, {"number": 3, "group_id": null, "domain": "歷史（臺灣史）", "concept_tag": "戰後兩岸關係與經貿變遷", "difficulty": "高階", "current_event_ref": "", "stem": "下表記錄臺灣戰後不同年代對中國大陸經貿往來政策的演變。依據歷史時序，表中「甲 → 乙 → 丙」最可能對應哪三個年代階段？<br><table><thead><tr><th>階段</th><th>政策與經貿特徵</th></tr></thead><tbody><tr><td>甲</td><td>軍事對峙時期，政府嚴禁與中國大陸有任何通商、通郵或探親往來</td></tr><tr><td>乙</td><td>政府開放赴大陸探親，臺商透過香港轉口貿易與間接投資快速增加</td></tr><tr><td>丙</td><td>臺灣與中國大陸先後加入世界貿易組織（WTO），兩岸經貿進一步納入多邊貿易架構</td></tr></tbody></table>", "options": {"A": "甲：1950 年代 → 乙：1987 年以後 → 丙：2001–2002 年以後", "B": "甲：1920 年代 → 乙：1949 年以後 → 丙：1971 年以後", "C": "甲：1970 年代 → 乙：2008 年以後 → 丙：1987 年以後", "D": "甲：1987 年以後 → 乙：1950 年代 → 丙：1979 年以後"}, "answer": "A", "explanation": "1949–1987 年間兩岸長期軍事對峙與三不政策（甲）；1987 年臺灣解嚴並開放老兵赴大陸探親，開啟經香港轉口的間接貿易投資潮（乙）；2001 年底中國大陸、2002 年 1 月臺灣相繼正式成為 WTO 會員（丙），選 (A)。", "trap_note": "直接呼應 114 年會考 Q33（通過率僅 38.1%）：熟記「1987 解嚴開放探親」與「2001–2002 兩岸入世 WTO」兩大轉折點！"}, {"number": 4, "group_id": null, "domain": "歷史（中國史）", "concept_tag": "中國近代條約順序與影響", "difficulty": "中階", "current_event_ref": "", "stem": "清末中國因一連串對外戰爭失利，被迫簽訂不平等條約。下列四項條約與其對中國或臺灣造成的衝擊配對，何者完全正確？", "options": {"A": "《南京條約》：割讓臺灣與澎湖給日本，並允許外國在通商口岸設廠", "B": "《馬關條約》：割讓香港島給英國，並開放廣州、上海等五口通商", "C": "《辛丑和約》：清廷須支付巨額賠款並允許各國在北京使館區與京津鐵路沿線駐兵", "D": "《北京條約》：因鴉片戰爭戰敗簽訂，中國正式喪失關稅自主權"}, "answer": "C", "explanation": "1901 年八國聯軍後簽訂《辛丑和約》，鉅額庚子賠款與允許外國駐兵京津使館區，使京師門戶洞開，選 (C)。(A) 割臺設廠是《馬關條約》；(B) 割香港五口通商是《南京條約》；(D)《北京條約》是英法聯軍戰敗簽訂（鴉片戰爭是《南京條約》）。", "trap_note": "四條約口訣：「南（鴉片割港）→ 天北（英法開臺港）→ 馬（甲午割臺設廠）→ 辛（八國駐兵賠款）」。"}, {"number": 5, "group_id": null, "domain": "歷史（世界史）", "concept_tag": "世界重要帝國發展與影響", "difficulty": "高階", "current_event_ref": "", "stem": "某個歷史上的跨洲大帝國，在 15 世紀中葉攻滅拜占庭帝國（東羅馬帝國），將君士坦丁堡改稱伊斯坦堡並定都於此，長期掌控地中海東部與歐亞陸上商道，間接促使西歐國家積極尋找通往亞洲的新航路。這個帝國最可能是下列何者？", "options": {"A": "羅馬帝國", "B": "阿拉伯帝國", "C": "蒙古帝國", "D": "鄂圖曼帝國"}, "answer": "D", "explanation": "1453 年鄂圖曼土耳其帝國攻陷君士坦丁堡滅亡拜占庭帝國，控制東地中海與傳統絲路貿易並徵收重稅，刺激葡萄牙、西班牙開闢大西洋新航路（大航海時代），選 (D)。", "trap_note": "呼應 112 年會考最低通過率魔王題 Q41（26.3%）：鎖定「1453 滅拜占庭＋阻斷歐亞商路→大航海時代」即為鄂圖曼帝國！"}, {"number": 6, "group_id": null, "domain": "歷史（世界史）", "concept_tag": "第二次世界大戰關鍵轉折", "difficulty": "中階", "current_event_ref": "", "stem": "下列關於第二次世界大戰期間重要事件的先後順序，何者排列正確？<br>① 美國在廣島與長崎投下原子彈，日本宣布無條件投降<br>② 納粹德國閃擊入侵波蘭，英法對德宣戰，歐戰正式爆發<br>③ 日本偷襲夏威夷珍珠港，美國對日宣戰，太平洋戰爭爆發<br>④ 盟軍在法國諾曼第登陸，開闢歐洲西線第二戰場", "options": {"A": "② → ③ → ④ → ①", "B": "③ → ② → ④ → ①", "C": "② → ④ → ③ → ①", "D": "④ → ② → ③ → ①"}, "answer": "A", "explanation": "正確時序：② 1939/09 德國入侵波蘭（歐戰爆發）→ ③ 1941/12 珍珠港事變（美軍參戰）→ ④ 1944/06 諾曼第登陸（反攻歐洲）→ ① 1945/08 原子彈與日本投降，選 (A)。", "trap_note": "呼應 111 年 Q41（32.7%）：記住「39 波蘭開打 → 41 珍珠港美參戰 → 44 諾曼第反攻 → 45 原爆結束」。"}, {"number": 7, "group_id": null, "domain": "地理（臺灣地理）", "concept_tag": "臺灣水資源豐缺成因分析", "difficulty": "高階", "current_event_ref": "2026 極端氣候與水庫水情", "stem": "臺灣年平均降雨量高達約 2,500 毫米，是世界平均值的兩倍以上，但聯合國仍將臺灣列為全球「缺水地區」之一，2026 年亦多次因極端降雨與乾旱交替面臨水庫調度壓力。下列何者**並非**造成臺灣每人實際可用水資源偏低的主要原因？", "options": {"A": "中央山脈高聳，河川坡陡流急且流域短促，大部分雨水迅速奔流入海。", "B": "降雨高度集中在夏秋兩季的梅雨與颱風期，枯水期與豐水期水量懸殊。", "C": "臺灣地狹人稠、人口密度極高，分攤後每人平均可分配雨量遠低於世界平均。", "D": "臺灣位處副熱帶高壓中心常年籠罩的乾燥沙漠帶，全年蒸發量遠大於降水量。"}, "answer": "D", "explanation": "臺灣因季風與海島地形年雨量十分充沛，並非副熱帶沙漠乾燥帶，故 (D) 敘述錯誤（為本題正解）。(A) 地形陡短留水難、(B) 季節分布極不均、(C) 人口密度高，皆為臺灣「雨多卻缺水」的三大核心成因！", "trap_note": "對應 114 年會考社會魔王題 Q41（通過率 31.7%），並注意題幹否定詞「並非」！"}, {"number": 8, "group_id": null, "domain": "地理（地圖技能）", "concept_tag": "等高線地形圖與聚落河谷判讀", "difficulty": "中階", "current_event_ref": "", "stem": "觀察下方某山區等高線地形圖（單位：公尺，比例尺 1:25,000），若登山社團計畫沿著「坡度較平緩」且「最容易取得溪水」的路線探索，關於圖中甲、乙、丙、丁四處的判讀，何者最正確？<div class='svg-wrap'><svg width='420' height='210' viewBox='0 0 420 210' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='420' height='210' fill='#fafaf5'/><path d='M 40,180 Q 130,175 180,120 Q 205,95 230,125 Q 290,175 380,185' fill='none' stroke='#8b5a2b' stroke-width='2'/><text x='52' y='175' font-size='11' fill='#5c3a1a'>100</text><path d='M 65,150 Q 140,145 185,95 Q 205,72 225,100 Q 280,145 355,155' fill='none' stroke='#8b5a2b' stroke-width='2'/><text x='75' y='145' font-size='11' fill='#5c3a1a'>200</text><path d='M 95,120 Q 155,115 190,70 Q 205,50 220,75 Q 265,115 325,125' fill='none' stroke='#8b5a2b' stroke-width='2'/><text x='102' y='114' font-size='11' fill='#5c3a1a'>300</text><ellipse cx='205' cy='38' rx='36' ry='18' fill='none' stroke='#8b5a2b' stroke-width='2'/><text x='194' y='42' font-size='11' fill='#5c3a1a'>400</text><circle cx='205' cy='100' r='5' fill='#1e4e79'/><text x='214' y='104' font-size='13' font-weight='bold' fill='#1e4e79'>甲</text><circle cx='340' cy='168' r='5' fill='#b91c1c'/><text x='349' y='172' font-size='13' font-weight='bold' fill='#b91c1c'>乙</text><circle cx='205' cy='38' r='4' fill='#047857'/><text x='246' y='42' font-size='13' font-weight='bold' fill='#047857'>丙 (435m)</text><line x1='350' y1='25' x2='350' y2='55' stroke='#111' stroke-width='2'/><polygon points='350,18 345,28 355,28' fill='#111'/><text x='345' y='14' font-size='11' font-weight='bold'>N</text><text x='16' y='200' font-size='11' fill='#444'>等高距：100m ｜ 虛線示意凹向高處</text></svg></div>", "options": {"A": "甲處等高線呈 V 字形向高處（北方）彎曲，代表此處為河谷集水線，最容易找到溪流。", "B": "甲處等高線向高處彎曲，代表此處為高聳突出的山脊分水嶺，完全不可能有溪水。", "C": "丙處海拔 435 公尺位於最外圈低窪處，為四周高、中間低的盆地。", "D": "甲處比乙處等高線間距更寬疏，因此甲處坡度比乙處平緩。"}, "answer": "A", "explanation": "等高線黃金口訣：「V 字尖端指向高處（由 100→200→300→400 方向）＝河谷集水線（易匯聚成溪）」。圖中甲處等高線明顯向高處（北方 400m 山峰方向）凹入，故為河谷，選 (A)。(C) 丙為中央高地山峰；(D) 圖中乙處等高線較疏、甲處較密。", "trap_note": "切記不要死背「向上或向下」，要看「向數值高處彎＝河谷、向數值低處彎＝山脊」！"}, {"number": 9, "group_id": null, "domain": "地理（世界地理）", "concept_tag": "南半球地中海型氣候圖判讀", "difficulty": "高階", "current_event_ref": "", "stem": "小哲規劃 2027 年寒假（1 月）出國旅遊，查到目的地城市的氣候統計圖如下。根據圖中氣溫與降雨分布判斷，該城市最可能位於哪個地區，且小哲 1 月前往時應準備何種衣物？<div class='svg-wrap'><svg width='430' height='210' viewBox='0 0 430 210' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='430' height='210' fill='#ffffff'/><line x1='50' y1='170' x2='380' y2='170' stroke='#333' stroke-width='1.5'/><line x1='50' y1='25' x2='50' y2='170' stroke='#333' stroke-width='1.5'/><line x1='380' y1='25' x2='380' y2='170' stroke='#333' stroke-width='1.5'/><text x='8' y='20' font-size='11' fill='#dc2626'>氣溫(°C)</text><text x='365' y='20' font-size='11' fill='#2563eb'>雨量(mm)</text><text x='22' y='45' font-size='10'>30</text><text x='22' y='88' font-size='10'>20</text><text x='22' y='130' font-size='10'>10</text><text x='28' y='170' font-size='10'>0</text><text x='385' y='45' font-size='10'>150</text><text x='385' y='108' font-size='10'>75</text><text x='385' y='170' font-size='10'>0</text><rect x='62' y='158' width='16' height='12' fill='#93c5fd'/><rect x='89' y='156' width='16' height='14' fill='#93c5fd'/><rect x='116' y='148' width='16' height='22' fill='#93c5fd'/><rect x='143' y='132' width='16' height='38' fill='#93c5fd'/><rect x='170' y='92' width='16' height='78' fill='#60a5fa'/><rect x='197' y='62' width='16' height='108' fill='#3b82f6'/><rect x='224' y='55' width='16' height='115' fill='#3b82f6'/><rect x='251' y='72' width='16' height='98' fill='#60a5fa'/><rect x='278' y='110' width='16' height='60' fill='#93c5fd'/><rect x='305' y='136' width='16' height='34' fill='#93c5fd'/><rect x='332' y='150' width='16' height='20' fill='#93c5fd'/><rect x='359' y='158' width='16' height='12' fill='#93c5fd'/><polyline points='70,68 97,66 124,78 151,95 178,112 205,124 232,128 259,122 286,108 313,92 340,80 367,70' fill='none' stroke='#dc2626' stroke-width='2.5'/><text x='65' y='186' font-size='10'>1</text><text x='92' y='186' font-size='10'>2</text><text x='119' y='186' font-size='10'>3</text><text x='146' y='186' font-size='10'>4</text><text x='173' y='186' font-size='10'>5</text><text x='200' y='186' font-size='10'>6</text><text x='227' y='186' font-size='10'>7</text><text x='254' y='186' font-size='10'>8</text><text x='281' y='186' font-size='10'>9</text><text x='306' y='186' font-size='10'>10</text><text x='333' y='186' font-size='10'>11</text><text x='360' y='186' font-size='10'>12月</text></svg></div>", "options": {"A": "南歐義大利羅馬（北半球地中海型） ／ 攜帶厚重羽絨衣防大雪", "B": "澳洲西南部伯斯或南非開普敦（南半球地中海型） ／ 攜帶夏季短袖與防曬用品", "C": "英國倫敦（北半球溫帶海洋型） ／ 全年陰雨只需攜帶雨傘與毛衣", "D": "東北亞韓國首爾（北半球溫帶季風型） ／ 1 月酷寒且乾燥，須注意結冰"}, "answer": "B", "explanation": "三步判讀：① 氣溫曲線呈現「U 型」（1 月約 24°C 最高、7 月約 10°C 最低）→ **南半球**！② 雨量集中在 6–8 月（南半球冬季），12–2 月（南半球夏季）極乾燥 → **夏乾冬雨的地中海型氣候**（如澳洲伯斯、南非開普敦、智利中部）。因此 1 月前往正值炎熱乾燥的夏天，需帶短袖與防曬用品，選 (B)！", "trap_note": "呼應 111 年 Q29（38.3%，鑑別度 0.48）：看到氣候圖第一秒先看「氣溫曲線是倒 U 還是 U」，一秒識破南半球陷阱！"}, {"number": 10, "group_id": null, "domain": "地理（人口與區域）", "concept_tag": "台灣超高齡社會與人口金字塔", "difficulty": "中階", "current_event_ref": "2026 台灣老年人口破 20% 超高齡社會", "stem": "2026 年內政部統計顯示，臺灣 65 歲以上老年人口已突破 467 萬人、占比正式超過 20%，跨入世界衛生組織定義的「超高齡社會」，其中嘉義縣與臺北市老化比例尤為突出。關於此人口變遷的地理與社會分析，何者最正確？", "options": {"A": "臺灣目前的人口金字塔呈現「底部極寬、頂端極尖」的低金字塔型，代表幼年人口暴增。", "B": "嘉義縣老化程度高，主要反映青壯年人口因就業機會外移都市，屬於鄉村型老化。", "C": "老年人口比例持續上升、幼年人口持續減少，代表臺灣的「老年扶養比」將會大幅下降。", "D": "臺灣邁入超高齡社會後，醫療長照與無障礙設施的需求將逐漸減少。"}, "answer": "B", "explanation": "(B) 嘉義縣等農業縣市因青壯年外移都會區，使留居老年比例拉高，正確。(A) 臺灣為「底部窄、中上寬」的倒金字塔／壺型；(C) 老年扶養比 = (65歲以上 ÷ 青壯年) × 100%，會大幅上升而非下降；(D) 長照與銀髮醫療需求將急遽攀升。", "trap_note": "分辨「台北型高齡化（高生活成本少子化＋壽命長）」與「嘉義雲林型高齡化（青壯年外移）」是地理超高頻考點！"}, {"number": 11, "group_id": null, "domain": "公民（勞動與經濟）", "concept_tag": "勞動力定義與無酬家務勞動", "difficulty": "高階", "current_event_ref": "2026 少子化缺工與育兒托育政策", "stem": "面對 2026 年臺灣嚴峻缺工問題，政府積極補助公共托育中心，希望協助原本因照顧幼童或長輩而退出職場的民眾重返工作崗位。依據我國勞動統計定義，一位 35 歲、目前全職在家照顧幼兒且**沒有**外出尋找工作的母親，在統計上屬於哪一類人口？", "options": {"A": "失業人口（屬於勞動力）", "B": "就業人口（屬於勞動力）", "C": "非勞動力（家務屬無酬勞動，未計入勞動力與 GDP）", "D": "未滿 15 歲之依賴人口"}, "answer": "C", "explanation": "勞動力包含「15 歲以上有工作能力且有工作意願者（＝就業者＋正在找工作的失業者）」。全職料理家務、照顧幼兒長輩而「沒有尋找工作」者，屬於**非勞動力**（無酬勞動雖極具社會價值，但在統計上不計入失業率與 GDP），選 (C)。", "trap_note": "直接呼應 113 年社會魔王題 Q36（通過率 32.0%）：失業者必須同時滿足「沒工作＋有找工作意願」，全職學生與家管都是非勞動力！"}, {"number": 12, "group_id": null, "domain": "公民（法律與權利）", "concept_tag": "民法、刑法與行政法三分法", "difficulty": "中階", "current_event_ref": "", "stem": "阿明在網路購物時遇到賣家收錢不寄貨並封鎖帳號，事後檢警查出該賣家是慣犯詐騙集團；此外，阿明在去警局報案路上因心急闖紅燈，遭交通警察當場開單裁處新臺幣 2,700 元。關於上述兩件事涉及的法律責任，下列敘述何者正確？", "options": {"A": "賣家涉及詐欺罪屬「刑法」非告訴乃論之罪；阿明闖紅燈繳納的 2,700 元屬「行政法」罰鍰。", "B": "賣家詐欺只屬於「民法」債務糾紛，只要退錢就絕對不會構成刑事犯罪。", "C": "阿明闖紅燈繳納的是「刑法」罰金，因此阿明將會在法院留下刑事犯罪前科。", "D": "阿明若對闖紅燈罰單不服，應直接向地方法院檢察署提起民事訴訟。"}, "answer": "A", "explanation": "詐欺取財為《刑法》非告訴乃論之罪（即使事後退錢和解，檢察官仍須依法偵辦追訴）；闖紅燈違反《道路交通管理處罰條例》屬行政法，開出的是「罰鍰」（無前科），選 (A)。(C) 混淆罰金（刑法）與罰鍰（行政法）；(D) 對行政處分不服應循行政救濟（申訴／行政訴訟），非找檢察署提民事訴訟。", "trap_note": "會考公民鐵律：「罰金＝刑法（有前科）」、「罰鍰＝行政法（交通環保罰單，無前科）」！"}, {"number": 13, "group_id": null, "domain": "公民（憲政體制）", "concept_tag": "五權分立與憲法法庭違憲審查", "difficulty": "中階", "current_event_ref": "2026 憲法法庭兒少收養釋憲", "stem": "2026 年我國針對《民法》中關於兒少收養權益的條文是否侵害憲法保障之平等權與兒童最佳利益，由特定憲政機關做出「違憲審查」判決，要求立法機關限期檢討修正。上述行使違憲審查權的機關隸屬於我國五權體制中的哪一院？", "options": {"A": "行政院", "B": "立法院", "C": "司法院（憲法法庭／大法官）", "D": "監察院"}, "answer": "C", "explanation": "依《憲法》與《憲法訴訟法》，解釋憲法、審查法律是否牴觸憲法（違憲審查權）專屬於**司法院大法官組成的憲法法庭**，選 (C)。(A) 行政院負責施政與提出法案；(B) 立法院負責制定與修正法律；(D) 監察院負責彈劾、糾舉、糾正與審計。", "trap_note": "看到「釋憲／違憲審查／憲法法庭」直接鎖定司法院！"}, {"number": 14, "group_id": null, "domain": "公民（法律與行為能力）", "concept_tag": "民法限制行為能力人契約效力", "difficulty": "中階", "current_event_ref": "", "stem": "今年 15 歲的國三生小楷（未婚），在未經過父母同意的情況下，各自做了以下四件事。依據我國現行《民法》（18 歲成年）規定，哪一項法律行為**必須**經過法定代理人（父母）承認才會生效？", "options": {"A": "用自己的零用錢在學校合作社買了一瓶 25 元的鮮奶當早餐。", "B": "無條件接受外婆贈送的一臺全新學習用平板電腦。", "C": "私下與補習班業務員簽訂一份總價新臺幣 8 萬元、分期付款的線上課程契約。", "D": "在書局買了一枝 35 元的自動鉛筆準備明天考試使用。"}, "answer": "C", "explanation": "15 歲為「限制行為能力人」（7 歲以上未滿 18 歲）。(A)(D) 屬依年齡及身分日常生活所必需，(B) 屬「純獲法律上利益」（無附帶負擔之受贈），這三者不須父母同意即直接有效；唯有 (C) 8 萬元分期契約涉及重大財產負擔，未經法定代理人同意或事後承認，不生效力，選 (C)。", "trap_note": "別忘了 112 年起民法成年年齡已改為 **18 歲**！限制行為能力人例外有效兩條件：「純獲法律利益」與「日常生活必需」。"}, {"number": 15, "group_id": "S_G1", "domain": "跨科題組（公民經濟）", "concept_tag": "外部成本內部化與市場失靈（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 台灣首徵碳費 49.7 億元", "stem": "根據【題組一】，2026 年台灣正式對高排碳工廠徵收碳費，使原本由全體社會承擔的氣候損害轉由排碳企業自行負擔，這在經濟學上屬於解決「市場失靈」的哪一種做法？", "options": {"A": "將外部成本內部化，促使生產者考量污染代價並產生減碳誘因。", "B": "提供大量公共財，讓所有企業都能免費無限量排放溫室氣體。", "C": "實施價格上限管制，強制壓低半導體與鋼鐵產品的市場售價。", "D": "擴大外部效益，鼓勵工廠盡量提高能源消耗以增加政府稅收。"}, "answer": "A", "explanation": "工廠排碳造成暖化卻未付費稱為「外部成本（負外部性）」。政府徵收碳費讓污染者付費，即為標準的**「外部成本內部化」**，並透過自主減量優惠費率提供正向經濟誘因，選 (A)。", "trap_note": "環保課稅／碳費＝外部成本內部化；政府補助裝太陽能板＝外部效益內部化！"}, {"number": 16, "group_id": "S_G1", "domain": "跨科題組（地理與全球化）", "concept_tag": "產業區位與國際綠色貿易規範（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 歐盟 CBAM 碳關稅", "stem": "承【題組一】，2026 年歐盟實施碳邊境調整機制（CBAM），並允許台灣已繳納的碳費折抵碳關稅。關於此制度對台灣外銷製造業的地理與經濟影響，下列推論何者最合理？", "options": {"A": "因為歐盟只針對農產品課徵 CBAM，所以台灣鋼鐵與半導體產業完全不受影響。", "B": "台灣國內課徵碳費後，可避免外銷歐洲的碳價收益全數流入歐盟國庫，並加速國內綠電與低碳製程轉型。", "C": "台灣企業只要改用燃煤發電降低電費成本，就能順利避開歐盟 CBAM 碳關稅。", "D": "CBAM 實施後，全球製造業將徹底停止國際貿易，回到自給自足的莊園經濟。"}, "answer": "B", "explanation": "歐盟 CBAM 針對高碳排工業產品（鋼鐵、鋁、水泥等），台灣自徵碳費可讓碳費留在國內投入減碳，且能折抵歐盟碳關稅避免雙重課稅，同時倒逼產業加速綠電與低碳製程轉型，選 (B)。(C) 燃煤碳排極高，會被課更重碳關稅。", "trap_note": "結合題幹條件「可折抵歐盟 CBAM 費用」與「低碳製程＋綠電比例成為新門檻」即可精準判斷。"}, {"number": 17, "group_id": "S_G1", "domain": "跨科題組（公民經濟）", "concept_tag": "經濟誘因與機會成本", "difficulty": "基礎", "current_event_ref": "2026 碳費優惠費率", "stem": "承【題組一】，某鋼鐵廠在 2026 年面臨兩項決策：方案一「維持舊高爐，每年繳交 1.2 億元一般碳費」；方案二「投資 5,000 萬元升級節能製程，每年可適用自主減量優惠費率，碳費降為 3,000 萬元」。若該廠決定選擇方案二，此舉最直接展現了經濟學中的哪一個概念？", "options": {"A": "比較利益法則", "B": "供給法則與商品互補性", "C": "誘因改變經濟主體的選擇行為", "D": "恩格爾係數下降"}, "answer": "C", "explanation": "方案二總支出（5,000 萬＋3,000 萬＝8,000 萬）明顯低於方案一（1.2 億），透過「優惠費率」的價格差形成強烈經濟誘因，驅動企業主動減碳，選 (C)。", "trap_note": "凡看到「透過折扣、優惠費率、罰款改變廠商或消費者決定」，核心考點就是「經濟誘因」！ "}, {"number": 18, "group_id": "S_G2", "domain": "跨科題組（公民經濟計算）", "concept_tag": "比較利益法則與機會成本計算", "difficulty": "高階", "current_event_ref": "2026 全球供應鏈分工", "stem": "依據【題組二】甲、乙兩國每日產能表，若兩國依據「比較利益法則」進行專業分工與貿易，下列關於兩國機會成本與分工方向的判斷，何者完全正確？", "options": {"A": "甲國生產晶片與電動自行車產量都高於乙國，故甲國兩樣都具比較利益，無須貿易。", "B": "甲國生產 1 顆晶片的機會成本是 0.5 輛電動自行車，低於乙國的 1 輛，故甲國應專注生產晶片、乙國專注生產電動自行車。", "C": "乙國生產 1 輛電動自行車的機會成本是 2 顆晶片，高於甲國的 1 顆，故甲國應專注生產電動自行車。", "D": "兩國生產兩種商品的機會成本完全相同，因此分工貿易無法增加總產量。"}, "answer": "B", "explanation": "計算機會成本：\n• 甲國：100 晶片 ＝ 50 車 → 1 晶片成本 ＝ 0.5 車；1 車成本 ＝ 2 晶片。\n• 乙國：40 晶片 ＝ 40 車 → 1 晶片成本 ＝ 1 車；1 車成本 ＝ 1 晶片。\n比大小：晶片成本 甲(0.5車) < 乙(1車) → 甲專攻**高階晶片**；自行車成本 乙(1晶片) < 甲(2晶片) → 乙專攻**電動自行車**！故選 (B)。", "trap_note": "永遠記得「絕對利益看誰產量多，比較利益看誰機會成本小」！甲雖兩者產量都贏，卻依然靠分工雙贏！"}, {"number": 19, "group_id": "S_G2", "domain": "跨科題組（歷史與公民）", "concept_tag": "1929 經濟大恐慌與貿易保護主義", "difficulty": "中階", "current_event_ref": "2026 全球關稅政策與歷史借鏡", "stem": "【題組二】提到 1929 年經濟大恐慌後各國競相提高關稅導致全球貿易萎縮。當時美國總統富蘭克林・羅斯福上任後，推動了哪一項著名政策來挽救美國經濟，並大幅改變了政府在市場中的角色？", "options": {"A": "推行「新政（New Deal）」，由政府積極介入市場、興辦公共工程創造就業並建立社會安全制度。", "B": "徹底奉行亞當・斯密「完全放任、零政府干預」的古典自由主義。", "C": "推動五年經濟計畫，將美國所有私人企業全數收歸國有實行計畫經濟。", "D": "宣布退出聯合國並實施鎖國政策，禁止美國企業赴海外設廠。"}, "answer": "A", "explanation": "1929 經濟大恐慌爆發後，羅斯福於 1933 年推動「新政（New Deal）」，打破過往自由放任思維，透過政府擴大公共工程支出、金融監管與社會保障挽救景氣，選 (A)。(C) 是蘇聯史達林的計畫經濟；(D) 聯合國 1945 年才成立。", "trap_note": "歷史連結公民：1929 經濟大恐慌＝「政府開始積極干預經濟（凱因斯／羅斯福新政）」的時代轉折！"}, {"number": 20, "group_id": "S_G2", "domain": "跨科題組（公民匯率）", "concept_tag": "匯率變動「升進貶出」實務應用", "difficulty": "中階", "current_event_ref": "2026 台美經貿與匯率波動", "stem": "承【題組二】，假設臺灣某電動自行車外銷廠商主要以美元收款、在臺灣支付新臺幣薪資與零件成本。若新臺幣兌美元匯率從「1 美元兌 32.5 元新臺幣」變動為「1 美元兌 30.0 元新臺幣」，在商品美元售價不變的情況下，對此廠商與臺灣民眾的影響何者正確？", "options": {"A": "新臺幣貶值，該外銷廠商換回的新臺幣收入增加，有利於出口。", "B": "新臺幣升值，該外銷廠商每賺 1 美元換回的新臺幣變少（較不利出口），但臺灣民眾購買美國進口商品或赴美旅遊變便宜。", "C": "新臺幣升值，臺灣民眾赴美旅遊的台幣旅費將會大幅上漲。", "D": "匯率變動只影響銀行，對進出口廠商與一般消費者沒有任何影響。"}, "answer": "B", "explanation": "1 美元從原本需要 32.5 元台幣降為只要 30.0 元台幣，代表「台幣變值錢了＝**新臺幣升值**」。套用口訣**「升進貶出」**：台幣升值有利進口與出國消費（花更少台幣買美元），但不利以美元收款的出口商（換回台幣縮水），選 (B)。", "trap_note": "數字變小（32.5 → 30.0）反而是台幣「升值」！很多國三生會看到數字變小就誤以為貶值，務必用「買 1 美元只要花較少台幣＝台幣變強＝升值」來驗證！"}]};
+const GRADE_THRESHOLDS = [[0.94, "A++", "精熟（頂標）"], [0.88, "A+", "精熟（前標）"], [0.82, "A", "精熟"], [0.72, "B++", "基礎（中上）"], [0.58, "B+", "基礎（中段）"], [0.39, "B", "基礎"], [0.0, "C", "待加強"]];
+
+const state = {
+  answers: {},
+  flagged: {},
+  submitted: false,
+  wrongOnly: false,
+  fontSize: 16,
+  remainingSec: (EXAM.suggested_minutes || 35) * 60,
+  timerId: null
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function changeFont(delta) {
+  state.fontSize = Math.max(13, Math.min(22, state.fontSize + delta));
+  document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+function startTimer() {
+  if (state.timerId) clearInterval(state.timerId);
+  state.timerId = setInterval(() => {
+    if (state.submitted) return;
+    if (state.remainingSec > 0) state.remainingSec--;
+    const m = Math.floor(state.remainingSec / 60);
+    const s = state.remainingSec % 60;
+    document.getElementById("timerDisplay").textContent =
+      `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }, 1000);
+}
+
+function stripHtml(htmlStr) {
+  const div = document.createElement("div");
+  div.innerHTML = htmlStr || "";
+  return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
+}
+
+function renderExam() {
+  document.getElementById("examIntro").textContent = EXAM.intro || "";
+  const meta = document.getElementById("introMeta");
+  meta.innerHTML = `
+    <span class="meta-tag">📅 日期：${EXAM.date}</span>
+    <span class="meta-tag">📚 科目：${EXAM.subject}科</span>
+    <span class="meta-tag">📝 總題數：${EXAM.questions.length} 題</span>
+    <span class="meta-tag">⏱ 建議時間：${EXAM.suggested_minutes || 35} 分鐘</span>
+    <span class="meta-tag">📰 本週時事融合題：${EXAM.questions.filter(q => q.current_event_ref).length} 題</span>
+  `;
+
+  const navGrid = document.getElementById("navGrid");
+  navGrid.innerHTML = "";
+  EXAM.questions.forEach(q => {
+    const btn = document.createElement("button");
+    btn.className = "nav-dot";
+    btn.id = `nav-${q.number}`;
+    btn.textContent = q.number;
+    btn.onclick = () => document.getElementById(`qcard-${q.number}`).scrollIntoView({behavior:"smooth", block:"center"});
+    navGrid.appendChild(btn);
+  });
+
+  const root = document.getElementById("questionsRoot");
+  root.innerHTML = "";
+
+  const renderedGroups = new Set();
+  const groupMap = {};
+  (EXAM.groups || []).forEach(g => groupMap[g.id] = g);
+
+  EXAM.questions.forEach(q => {
+    if (q.group_id && !renderedGroups.has(q.group_id) && groupMap[q.group_id]) {
+      renderedGroups.add(q.group_id);
+      const g = groupMap[q.group_id];
+      const gDiv = document.createElement("section");
+      gDiv.className = "group-banner";
+      gDiv.id = `group-${g.id}`;
+      gDiv.innerHTML = `
+        <div class="group-title">📖 ${g.title}</div>
+        <div class="passage-box">${g.content_html}</div>
+      `;
+      root.appendChild(gDiv);
+    }
+
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.id = `qcard-${q.number}`;
+    const eventBadge = q.current_event_ref ? `<span class="q-tag">📰 時事：${q.current_event_ref}</span>` : "";
+    const diffBadge = q.difficulty ? `<span class="q-tag">難度：${q.difficulty}</span>` : "";
+
+    let optsHtml = "";
+    ["A", "B", "C", "D"].forEach(letter => {
+      optsHtml += `
+        <label class="opt-label" id="opt-${q.number}-${letter}">
+          <input type="radio" name="q_${q.number}" value="${letter}" onchange="selectAnswer(${q.number}, '${letter}')">
+          <span><strong>(${letter})</strong> ${q.options[letter]}</span>
+        </label>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-num-badge">
+          <span>第 ${q.number} 題</span>
+          <div class="q-tags">
+            <span class="q-tag">${q.domain}</span>
+            <span class="q-tag">${q.concept_tag}</span>
+            ${diffBadge}
+            ${eventBadge}
+          </div>
+        </div>
+        <button class="flag-btn" id="flag-${q.number}" onclick="toggleFlag(${q.number})">☆ 標記待查</button>
+      </div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explanation" id="exp-${q.number}"></div>
+    `;
+    root.appendChild(card);
+  });
+
+  updateProgress();
+  startTimer();
+}
+
+function selectAnswer(num, letter) {
+  if (state.submitted) return;
+  state.answers[num] = letter;
+  ["A", "B", "C", "D"].forEach(l => {
+    const el = document.getElementById(`opt-${num}-${l}`);
+    if (el) el.classList.toggle("selected", l === letter);
+  });
+  const nav = document.getElementById(`nav-${num}`);
+  if (nav) nav.classList.add("answered");
+  updateProgress();
+}
+
+function toggleFlag(num) {
+  state.flagged[num] = !state.flagged[num];
+  const btn = document.getElementById(`flag-${num}`);
+  btn.classList.toggle("active", state.flagged[num]);
+  btn.textContent = state.flagged[num] ? "★ 已標記待查" : "☆ 標記待查";
+  const nav = document.getElementById(`nav-${num}`);
+  nav.classList.toggle("flagged", state.flagged[num]);
+  if (state.submitted) refreshExportPrompt();
+}
+
+function updateProgress() {
+  const total = EXAM.questions.length;
+  const done = Object.keys(state.answers).length;
+  document.getElementById("progressDisplay").textContent = `${done} / ${total}`;
+  document.getElementById("bottomStatus").textContent =
+    state.submitted ? "已完成批改，可複製錯題給 Gemini 複習" : `已作答 ${done} / ${total} 題`;
+}
+
+function calcGrade(rate) {
+  for (const [minRate, grade, desc] of GRADE_THRESHOLDS) {
+    if (rate >= minRate) return { grade, desc };
+  }
+  return { grade: "C", desc: "待加強" };
+}
+
+function submitExam() {
+  const total = EXAM.questions.length;
+  const done = Object.keys(state.answers).length;
+  if (done < total) {
+    const ok = confirm(`還有 ${total - done} 題尚未作答，確定要直接交卷批改嗎？`);
+    if (!ok) return;
+  }
+
+  state.submitted = true;
+  if (state.timerId) clearInterval(state.timerId);
+
+  let correctCount = 0;
+  const domainStats = {};
+
+  EXAM.questions.forEach(q => {
+    const userAns = state.answers[q.number] || "未作答";
+    const isCorrect = userAns === q.answer;
+    if (isCorrect) correctCount++;
+
+    if (!domainStats[q.domain]) domainStats[q.domain] = { total: 0, correct: 0 };
+    domainStats[q.domain].total++;
+    if (isCorrect) domainStats[q.domain].correct++;
+
+    // Lock inputs and highlight
+    ["A", "B", "C", "D"].forEach(l => {
+      const el = document.getElementById(`opt-${q.number}-${l}`);
+      const inp = el.querySelector("input");
+      inp.disabled = true;
+      el.classList.remove("selected");
+      if (l === q.answer) el.classList.add("correct-opt");
+      else if (l === userAns && !isCorrect) el.classList.add("wrong-opt");
+    });
+
+    const nav = document.getElementById(`nav-${q.number}`);
+    nav.classList.remove("answered");
+    nav.classList.add(isCorrect ? "correct" : "wrong");
+
+    const exp = document.getElementById(`exp-${q.number}`);
+    exp.classList.add("show");
+    exp.innerHTML = `
+      <div class="exp-status ${isCorrect ? 'ok' : 'err'}">
+        ${isCorrect ? '✅ 答對！' : `❌ 答錯（你的作答：${userAns} ｜ 正確答案：${q.answer}）`}
+      </div>
+      <div><strong>【考點】</strong>${q.domain} — ${q.concept_tag}</div>
+      <div style="margin-top:6px;"><strong>【詳解】</strong>${q.explanation}</div>
+      ${q.trap_note ? `<div style="margin-top:6px;color:var(--accent);"><strong>【會考誘答陷阱提醒】</strong>${q.trap_note}</div>` : ""}
+    `;
+  });
+
+  const rate = total > 0 ? correctCount / total : 0;
+  const pct = Math.round(rate * 100);
+  const g = calcGrade(rate);
+
+  document.getElementById("scoreHero").innerHTML = `
+    <div class="stat-box"><div class="stat-val">${correctCount} / ${total}</div><div class="stat-lbl">答對題數</div></div>
+    <div class="stat-box"><div class="stat-val">${pct}%</div><div class="stat-lbl">答對率</div></div>
+    <div class="stat-box"><div class="stat-val">${g.grade}</div><div class="stat-lbl">會考落點預估（${g.desc}）</div></div>
+    <div class="stat-box"><div class="stat-val">${total - correctCount} 題</div><div class="stat-lbl">待補救錯題數</div></div>
+  `;
+
+  let rows = "";
+  Object.entries(domainStats).forEach(([dom, st]) => {
+    const p = Math.round((st.correct / st.total) * 100);
+    rows += `<tr><td>${dom}</td><td>${st.correct} / ${st.total}</td><td>${p}%</td><td>${p < 70 ? '⚠️ 優先補強' : '✅ 穩定'}</td></tr>`;
+  });
+  document.getElementById("domainBreakdown").innerHTML = `
+    <table class="domain-table">
+      <thead><tr><th>領域／單元</th><th>答對題數</th><th>正確率</th><th>診斷建議</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  document.getElementById("resultCard").classList.add("show");
+  document.getElementById("submitBtn").style.display = "none";
+  document.getElementById("resetBtn").style.display = "inline-block";
+  updateProgress();
+  refreshExportPrompt();
+  document.getElementById("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function buildGeminiPrompt() {
+  const includeFlagged = document.getElementById("includeFlagged")?.checked ?? true;
+  const groupMap = {};
+  (EXAM.groups || []).forEach(g => groupMap[g.id] = g);
+
+  const total = EXAM.questions.length;
+  const correctCount = EXAM.questions.filter(q => state.answers[q.number] === q.answer).length;
+  const pct = Math.round((correctCount / total) * 100);
+  const g = calcGrade(correctCount / total);
+
+  const targets = EXAM.questions.filter(q => {
+    const isWrong = (state.answers[q.number] || "未作答") !== q.answer;
+    const isFlagged = !!state.flagged[q.number];
+    return isWrong || (includeFlagged && isFlagged);
+  });
+
+  if (targets.length === 0) {
+    return `你是一位專精台灣 108 課綱「國中教育會考（${EXAM.subject}科）」的金牌一對一家教。
+我今年國三、明年要考國中會考，剛剛做完【${EXAM.title}】拿了滿分（${correctCount}/${total} 題全對，預估等級 ${g.grade}），而且沒有標記不確定的題目！
+請幫我從這份考卷涵蓋的主題（${[...new Set(EXAM.questions.map(q=>q.concept_tag))].join('、')}）中，挑出 3 個會考最容易出現「進階誘答變化題」的觀念，用一問一答的方式出 3 題高難度 A++ 挑戰題考考我，等我作答後再講解！`;
+  }
+
+  const headerPrompt = `你是一位專精台灣 108 課綱「國中教育會考（${EXAM.subject}科）」的金牌一對一家教。
+我今年國三，明年就要參加國中教育會考。以下是我剛做完【${EXAM.title}】後的錯題（以及我沒把握的標記題），請你嚴格按照以下 5 個教學步驟，陪我把觀念徹底糾正：
+
+【對你的教學要求（請務必遵守）】
+1. **先診斷我的錯誤思維**：先根據「我選的答案」和「正確答案」的差異，一針見血指出我可能是哪個觀念搞混、或掉進了哪種會考常見誘答陷阱。
+2. **用國三聽得懂的白話講解解題線索**：不要只照唸制式詳解！請帶我抓出題幹關鍵字／圖表數據／文意轉折，一步步推導正確答案，並簡要說明其他錯誤選項錯在哪。
+3. **觀念對照表或記憶口訣**：針對這題背後的核心考點，幫我整理一個「30 秒能看懂的小表格或口訣」，避免下次再錯。
+4. **互動式過關檢驗（最重要！）**：請**一次只講解 1 題**（不要一次把全部錯題一口氣寫完！），每講完 1 題後，請立刻出 1 題「同觀念的會考等級四選一類題」考我，等我回覆答案並確認我真的懂了，再進入下一題。
+5. **最後總結弱點處方籤**：等所有錯題都複習過關後，請幫我總結這份考卷我最容易錯的 3 個觀念盲點，以及考前必記重點。
+
+==================================================
+【本次測驗成績概況】
+- 測驗名稱：${EXAM.title}
+- 測驗日期：${EXAM.date}
+- 科目：國中會考「${EXAM.subject}科」
+- 成績：${correctCount} / ${total} 題（答對率 ${pct}%，預估會考落點：${g.grade}）
+- 本次匯出待糾正題數：${targets.length} 題
+==================================================
+`;
+
+  let body = "";
+  targets.forEach((q, idx) => {
+    const userAns = state.answers[q.number] || "未作答";
+    const statusTag = userAns === q.answer ? "【標記不確定但猜對】" : "【答錯】";
+    let groupContext = "";
+    if (q.group_id && groupMap[q.group_id]) {
+      groupContext = `
+[題組閱讀材料 — ${groupMap[q.group_id].title}]
+${stripHtml(groupMap[q.group_id].content_html)}
+`;
+    }
+    body += `
+--- 第 ${idx + 1} 題待糾正（原卷第 ${q.number} 題）${statusTag} ---
+領域／考點：${q.domain} ／ ${q.concept_tag}${q.current_event_ref ? '（時事結合：' + q.current_event_ref + '）' : ''}${groupContext}
+題幹：${stripHtml(q.stem)}
+選項：
+(A) ${stripHtml(q.options.A)}
+(B) ${stripHtml(q.options.B)}
+(C) ${stripHtml(q.options.C)}
+(D) ${stripHtml(q.options.D)}
+▶ 我的作答：${userAns}
+▶ 正確答案：${q.answer}
+▶ 原卷參考重點：${stripHtml(q.explanation)}
+`;
+  });
+
+  return headerPrompt + body + `
+請先從「第 1 題待糾正」開始帶我診斷觀念，講完後出 1 題類題考我！`;
+}
+
+function refreshExportPrompt() {
+  const box = document.getElementById("promptPreview");
+  if (box) box.value = buildGeminiPrompt();
+}
+
+async function copyWrongPrompt() {
+  const text = buildGeminiPrompt();
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("✅ 已複製錯題與家教提示詞！請直接貼到 Gemini 對話框");
+  } catch (e) {
+    const box = document.getElementById("promptPreview");
+    box.select();
+    document.execCommand("copy");
+    showToast("✅ 已複製錯題與家教提示詞！");
+  }
+}
+
+function downloadWrongPrompt() {
+  const text = buildGeminiPrompt();
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${EXAM.date}_${EXAM.subject}_會考錯題給Gemini複習.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("💾 已下載錯題 TXT 檔！");
+}
+
+function toggleWrongOnly() {
+  state.wrongOnly = !state.wrongOnly;
+  EXAM.questions.forEach(q => {
+    const card = document.getElementById(`qcard-${q.number}`);
+    const isCorrect = state.answers[q.number] === q.answer;
+    if (state.wrongOnly && isCorrect && !state.flagged[q.number]) {
+      card.style.display = "none";
+    } else {
+      card.style.display = "block";
+    }
+  });
+  showToast(state.wrongOnly ? "🔍 目前僅顯示錯題與標記題" : "📋 已顯示全部題目");
+}
+
+function resetExam() {
+  if (!confirm("確定要清除作答紀錄並重新作答嗎？")) return;
+  state.answers = {};
+  state.flagged = {};
+  state.submitted = false;
+  state.wrongOnly = false;
+  state.remainingSec = (EXAM.suggested_minutes || 35) * 60;
+  document.getElementById("resultCard").classList.remove("show");
+  document.getElementById("submitBtn").style.display = "inline-block";
+  document.getElementById("resetBtn").style.display = "none";
+  renderExam();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+renderExam();
+</script>
+</body>
+</html>
