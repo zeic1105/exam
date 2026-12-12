@@ -2,7 +2,8 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>20261212 國中教育會考模擬試題（自然科・第 1 週）</title>
 <style>
   :root {
@@ -37,7 +38,7 @@
     --err-text: #FECACA;
     --warn-bg: #78350F;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
     font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
@@ -428,6 +429,7 @@
     <div class="sub" id="examSubtitle">108 課綱素養導向 × 近五年會考趨勢 × 2026 時事整合</div>
   </div>
   <div class="controls">
+    <a href="index.html" class="ctrl-btn" style="text-decoration:none;">🏠 回題庫</a>
     <span class="pill" id="timerDisplay">⏱ 35:00</span>
     <span class="pill" id="progressDisplay">0 / 0</span>
     <button class="ctrl-btn" onclick="changeFont(1)">A+</button>
@@ -455,18 +457,18 @@
     <div id="domainBreakdown"></div>
 
     <div class="gemini-export-box">
-      <h3>🤖 匯出錯題給 Gemini 糾正觀念（已內建金牌會考家教提示詞）</h3>
+      <h3>🤖 一鍵複製錯題給 Gemini（專為「觀念除錯家教」Gem 打造）</h3>
       <p style="margin:4px 0 8px 0;font-size:0.9rem;">
-        按下下方按鈕後，系統會自動把<strong>「蘇格拉底式會考家教教學提示詞 ＋ 你的錯題完整題幹、選項、你選的錯誤答案、正確答案與考點」</strong>打包好！直接打開一般 Gemini 對話框貼上（Ctrl+V），就能一題一題把觀念補到懂！
+        按下下方按鈕後，系統會自動把<strong>「蘇格拉底式觀念除錯家教提示詞 ＋ 你的錯題完整題幹、錯誤選項、正確答案與觀念盲點提示」</strong>複製到剪貼簿（完整支援 iPadOS Safari 與電腦）！直接貼給「觀念除錯家教」Gem 或一般 Gemini 對話框，就能逐題打通盲點！
       </p>
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.9rem;cursor:pointer;">
         <input type="checkbox" id="includeFlagged" checked onchange="refreshExportPrompt()">
         同時匯出「標記 ★ 待查但猜對」的題目（推薦勾選，避免考場運氣好卻觀念不穩）
       </label>
       <div class="export-actions">
-        <button class="btn-secondary" onclick="copyWrongPrompt()">📋 一鍵複製錯題（直接貼到 Gemini）</button>
-        <button class="btn-outline" onclick="downloadWrongPrompt()">💾 下載錯題 TXT 檔</button>
-        <button class="ctrl-btn" style="color:var(--text);border-color:var(--border);" onclick="toggleWrongOnly()">🔍 切換只看錯題／全部題目</button>
+        <button type="button" class="btn-secondary" onclick="copyWrongPrompt()">📋 一鍵複製錯題給 Gemini</button>
+        <button type="button" class="btn-outline" onclick="downloadWrongPrompt()">💾 下載錯題 TXT 檔</button>
+        <button type="button" class="ctrl-btn" style="color:var(--text);border-color:var(--border);" onclick="toggleWrongOnly()">🔍 切換只看錯題／全部題目</button>
       </div>
       <textarea class="prompt-preview" id="promptPreview" readonly></textarea>
     </div>
@@ -774,6 +776,8 @@ function buildGeminiPrompt() {
   let body = "";
   targets.forEach((q, idx) => {
     const userAns = state.answers[q.number] || "未作答";
+    const userAnsText = q.options[userAns] ? `(${userAns}) ${stripHtml(q.options[userAns])}` : "未作答";
+    const correctAnsText = `(${q.answer}) ${stripHtml(q.options[q.answer])}`;
     const statusTag = userAns === q.answer ? "【標記不確定但猜對】" : "【答錯】";
     let groupContext = "";
     if (q.group_id && groupMap[q.group_id]) {
@@ -782,23 +786,25 @@ function buildGeminiPrompt() {
 ${stripHtml(groupMap[q.group_id].content_html)}
 `;
     }
+    const trapText = q.trap_note ? stripHtml(q.trap_note) : "請協助診斷學生混淆的核心觀念與誘答陷阱";
     body += `
 --- 第 ${idx + 1} 題待糾正（原卷第 ${q.number} 題）${statusTag} ---
-領域／考點：${q.domain} ／ ${q.concept_tag}${q.current_event_ref ? '（時事結合：' + q.current_event_ref + '）' : ''}${groupContext}
-題幹：${stripHtml(q.stem)}
-選項：
+領域／核心考點：${q.domain} ／ ${q.concept_tag}${q.current_event_ref ? '（時事結合：' + q.current_event_ref + '）' : ''}${groupContext}
+題目：${stripHtml(q.stem)}
+完整選項：
 (A) ${stripHtml(q.options.A)}
 (B) ${stripHtml(q.options.B)}
 (C) ${stripHtml(q.options.C)}
 (D) ${stripHtml(q.options.D)}
-▶ 我的作答：${userAns}
-▶ 正確答案：${q.answer}
-▶ 原卷參考重點：${stripHtml(q.explanation)}
+▶ 我的錯誤／作答選項：${userAnsText}
+▶ 正確答案：${correctAnsText}
+▶ 觀念盲點提示：${trapText}
+▶ 原卷解析重點：${stripHtml(q.explanation)}
 `;
   });
 
   return headerPrompt + body + `
-請先從「第 1 題待糾正」開始帶我診斷觀念，講完後出 1 題類題考我！`;
+請先從「第 1 題待糾正」開始以蘇格拉底式提問帶我診斷觀念盲點，講解完後出 1 題類題考我！`;
 }
 
 function refreshExportPrompt() {
@@ -806,16 +812,71 @@ function refreshExportPrompt() {
   if (box) box.value = buildGeminiPrompt();
 }
 
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("aria-hidden", "true");
+  ta.style.position = "fixed";
+  ta.style.top = "0";
+  ta.style.left = "-9999px";
+  ta.style.width = "2em";
+  ta.style.height = "2em";
+  ta.style.padding = "0";
+  ta.style.border = "none";
+  ta.style.outline = "none";
+  ta.style.boxShadow = "none";
+  ta.style.background = "transparent";
+  ta.style.fontSize = "16px";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+
+  // iPadOS / iOS Safari 相容選取寫法
+  ta.contentEditable = true;
+  ta.readOnly = false;
+  ta.focus();
+  ta.select();
+  try {
+    ta.setSelectionRange(0, text.length);
+  } catch (e) {}
+
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
 async function copyWrongPrompt() {
   const text = buildGeminiPrompt();
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast("✅ 已複製錯題與家教提示詞！請直接貼到 Gemini 對話框");
-  } catch (e) {
+  let copied = false;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (err) {
+      copied = fallbackCopyText(text);
+    }
+  } else {
+    copied = fallbackCopyText(text);
+  }
+
+  if (copied) {
+    showToast("✅ 已複製錯題與家教提示詞！可直接貼給 Gemini 觀念除錯家教");
+  } else {
     const box = document.getElementById("promptPreview");
-    box.select();
-    document.execCommand("copy");
-    showToast("✅ 已複製錯題與家教提示詞！");
+    if (box) {
+      box.readOnly = false;
+      box.focus();
+      box.select();
+      try { box.setSelectionRange(0, box.value.length); } catch (e) {}
+      try { copied = document.execCommand("copy"); } catch (e) {}
+      box.readOnly = true;
+    }
+    showToast(copied ? "✅ 已複製錯題與家教提示詞！" : "⚠️ 請長按下方文字框全選複製，或改點「下載錯題 TXT 檔」");
   }
 }
 
