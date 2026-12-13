@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>20261213 國中教育會考模擬試題（自然科・路徑實測卷）</title>
+<style>
+  :root {
+    --primary: #1B5E20;
+    --accent: #2E7D32;
+    --badge-bg: #F0FFF4;
+    --bg: #F6F7FB;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --ok-bg: #ECFDF5;
+    --ok-border: #10B981;
+    --ok-text: #065F46;
+    --err-bg: #FEF2F2;
+    --err-border: #EF4444;
+    --err-text: #991B1B;
+    --warn-bg: #FFFBEB;
+    --warn-border: #F59E0B;
+    --font-size: 16px;
+  }
+  body.dark {
+    --bg: #111827;
+    --card: #1F2937;
+    --text: #F3F4F6;
+    --muted: #9CA3AF;
+    --border: #374151;
+    --badge-bg: #2D3748;
+    --ok-bg: #064E3B;
+    --ok-text: #A7F3D0;
+    --err-bg: #7F1D1D;
+    --err-text: #FECACA;
+    --warn-bg: #78350F;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--font-size);
+    line-height: 1.75;
+    padding-bottom: 80px;
+  }
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.12rem;
+    letter-spacing: 0.5px;
+  }
+  .brand .sub {
+    font-size: 0.8rem;
+    opacity: 0.9;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.16);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.32); }
+  .container {
+    max-width: 960px;
+    margin: 20px auto;
+    padding: 0 14px;
+  }
+  .intro-card, .result-card, .q-card, .group-banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .intro-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .meta-tag {
+    background: var(--badge-bg);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  body.dark .meta-tag { color: #93C5FD; }
+  .nav-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .nav-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .nav-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .nav-dot.flagged::after {
+    content: "★";
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    font-size: 11px;
+    color: #F59E0B;
+  }
+  .nav-dot.correct { background: #10B981; color: #fff; border-color: #10B981; }
+  .nav-dot.wrong { background: #EF4444; color: #fff; border-color: #EF4444; }
+  .group-banner {
+    border-left: 6px solid var(--accent);
+    background: var(--card);
+  }
+  .group-title {
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+  }
+  .passage-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 8px;
+    white-space: normal;
+  }
+  .passage-box table, .q-stem table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.92rem;
+  }
+  .passage-box th, .passage-box td, .q-stem th, .q-stem td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .passage-box th, .q-stem th {
+    background: var(--badge-bg);
+    font-weight: 700;
+  }
+  .svg-wrap {
+    margin: 12px 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 6px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .q-num-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: var(--primary);
+  }
+  body.dark .q-num-badge { color: #93C5FD; }
+  .q-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .q-tag {
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .flag-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+  .flag-btn.active {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: #B45309;
+    font-weight: 700;
+  }
+  .q-stem {
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .opt-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .opt-label:hover { border-color: var(--primary); background: var(--badge-bg); }
+  .opt-label input { margin-top: 5px; transform: scale(1.15); cursor: pointer; }
+  .opt-label.selected { border-color: var(--primary); background: var(--badge-bg); font-weight: 600; }
+  .opt-label.correct-opt { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); font-weight: 700; }
+  .opt-label.wrong-opt { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); font-weight: 700; }
+  .explanation {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 5px solid var(--primary);
+    background: var(--bg);
+    font-size: 0.94rem;
+  }
+  .explanation.show { display: block; }
+  .exp-status {
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .exp-status.ok { color: #059669; }
+  .exp-status.err { color: #DC2626; }
+  .submit-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    z-index: 95;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-secondary {
+    background: #10B981;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.dark .btn-outline { color: #93C5FD; border-color: #93C5FD; }
+  .result-card {
+    display: none;
+    border: 2px solid var(--primary);
+  }
+  .result-card.show { display: block; }
+  .score-hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  body.dark .stat-val { color: #93C5FD; }
+  .stat-lbl { font-size: 0.82rem; color: var(--muted); }
+  .gemini-export-box {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(16,185,129,0.08));
+    border: 1.5px solid #3B82F6;
+  }
+  .gemini-export-box h3 {
+    margin: 0 0 8px 0;
+    color: #1D4ED8;
+  }
+  body.dark .gemini-export-box h3 { color: #93C5FD; }
+  .export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .prompt-preview {
+    width: 100%;
+    min-height: 180px;
+    font-family: Consolas, "Noto Sans TC", monospace;
+    font-size: 0.85rem;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    resize: vertical;
+  }
+  .domain-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.92rem;
+  }
+  .domain-table th, .domain-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .domain-table th { background: var(--badge-bg); }
+  .toast {
+    position: fixed;
+    top: 75px;
+    right: 20px;
+    background: #111827;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 600px) {
+    header.topbar { padding: 10px 12px; }
+    .intro-card, .q-card, .group-banner, .result-card { padding: 15px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1 id="examTitle">20261213 國中教育會考模擬試題（自然科・路徑實測卷）</h1>
+    <div class="sub" id="examSubtitle">108 課綱素養導向 × 近五年會考趨勢 × 2026 時事整合</div>
+  </div>
+  <div class="controls">
+    <a href="index.html" class="ctrl-btn" style="text-decoration:none;">🏠 回題庫</a>
+    <span class="pill" id="timerDisplay">⏱ 35:00</span>
+    <span class="pill" id="progressDisplay">0 / 0</span>
+    <button class="ctrl-btn" onclick="changeFont(1)">A+</button>
+    <button class="ctrl-btn" onclick="changeFont(-1)">A-</button>
+    <button class="ctrl-btn" onclick="toggleDark()">🌓 深淺色</button>
+  </div>
+</header>
+
+<div class="toast" id="toast">已複製！</div>
+
+<main class="container">
+  <section class="intro-card">
+    <div style="font-weight:800;font-size:1.05rem;">📌 本週測驗說明與命題範圍</div>
+    <p id="examIntro" style="margin:6px 0 10px 0;"></p>
+    <div class="intro-meta" id="introMeta"></div>
+    <div style="margin-top:12px;font-size:0.86rem;color:var(--muted);">
+      💡 作答技巧：不確定的題目可按右上角「★ 標記待查」，交卷後可連同錯題一起「一鍵複製給 Gemini 家教」幫你把觀念徹底補齊！
+    </div>
+    <div class="nav-grid" id="navGrid"></div>
+  </section>
+
+  <section class="result-card" id="resultCard">
+    <h2 style="margin:0 0 8px 0;">📊 測驗結果與會考等級落點預估</h2>
+    <div class="score-hero" id="scoreHero"></div>
+    <div id="domainBreakdown"></div>
+
+    <div class="gemini-export-box">
+      <h3>🤖 一鍵複製錯題給 Gemini（專為「觀念除錯家教」Gem 打造）</h3>
+      <p style="margin:4px 0 8px 0;font-size:0.9rem;">
+        按下下方按鈕後，系統會自動把<strong>「蘇格拉底式觀念除錯家教提示詞 ＋ 你的錯題完整題幹、錯誤選項、正確答案與觀念盲點提示」</strong>複製到剪貼簿（完整支援 iPadOS Safari 與電腦）！直接貼給「觀念除錯家教」Gem 或一般 Gemini 對話框，就能逐題打通盲點！
+      </p>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.9rem;cursor:pointer;">
+        <input type="checkbox" id="includeFlagged" checked onchange="refreshExportPrompt()">
+        同時匯出「標記 ★ 待查但猜對」的題目（推薦勾選，避免考場運氣好卻觀念不穩）
+      </label>
+      <div class="export-actions">
+        <button type="button" class="btn-secondary" onclick="copyWrongPrompt()">📋 一鍵複製錯題給 Gemini</button>
+        <button type="button" class="btn-outline" onclick="downloadWrongPrompt()">💾 下載錯題 TXT 檔</button>
+        <button type="button" class="ctrl-btn" style="color:var(--text);border-color:var(--border);" onclick="toggleWrongOnly()">🔍 切換只看錯題／全部題目</button>
+      </div>
+      <textarea class="prompt-preview" id="promptPreview" readonly></textarea>
+    </div>
+  </section>
+
+  <div id="questionsRoot"></div>
+</main>
+
+<div class="submit-bar" id="submitBar">
+  <span id="bottomStatus" style="font-size:0.92rem;font-weight:600;">尚未作答</span>
+  <button class="btn-primary" id="submitBtn" onclick="submitExam()">✅ 交卷批改並分析錯題</button>
+  <button class="btn-outline" id="resetBtn" style="display:none;" onclick="resetExam()">🔄 重新作答</button>
+</div>
+
+<script>
+const EXAM = {"title": "20261213 國中教育會考模擬試題（自然科・路徑實測卷）", "subject": "自然", "date": "20261213", "suggested_minutes": 35, "intro": "本卷依據 111–115 年國中教育會考自然科命題結構精編（共 20 題：生物 4 題、理化 10 題、地科 3 題及跨科實驗探究題組 6 題，圖表與探究題佔比達 80%），涵蓋浮體浮力、電功率串並聯、平衡力 vs 反作用力、酯化與勒沙特列平衡、酵素與減數分裂、日地月軌道 SVG 圖，以及 2026 諾貝爾物理獎「南極冰立方微中子天文台」與「鈣鈦礦太陽能農業溫室」科學時事。", "groups": [{"id": "N_G1", "title": "題組一（第 15～17 題・物理×天文×2026 諾貝爾物理獎）：南極「冰立方微中子天文台」探究", "content_html": "<p>2026 年諾貝爾物理學獎表彰「南極冰立方微中子天文台（IceCube）」對捕捉宇宙高能微中子的開創性貢獻。科學家將數千顆高靈敏光學感測器埋設在南極大陸厚達近 3 公里的冰層深處，等待來自數億光年外遙遠黑洞的高能微中子撞擊冰中原子核並發出微弱的藍光（契忍可夫輻射）。為確保偵測品質，研究團隊整理了不同冰層深度的觀測環境數據如下表：</p><table><thead><tr><th>感測器埋設深度（公尺）</th><th>來自大氣層的宇宙射線雜訊干擾率</th><th>冰層透明度（光線穿透清晰度）</th></tr></thead><tbody><tr><td>0 ～ 500 m（淺層雪冰）</td><td>極高（100% 基準）</td><td>極低（含大量氣泡散射光線）</td></tr><tr><td>1,000 m</td><td>高（約 15%）</td><td>低（氣泡逐漸減少）</td></tr><tr><td>1,500 ～ 2,500 m（深層藍冰）</td><td>極低（&lt; 1%）</td><td>極高（高壓排除氣泡，宛如純淨透明玻璃）</td></tr></tbody></table>"}, {"id": "N_G2", "title": "題組二（第 18～20 題・理化×生物×2026 再生能源科技）：半透光太陽能農業溫室探究", "content_html": "<p>2026 年農業光電結合新一代「半透光鈣鈦礦太陽能板」打造的智慧溫室，既能將部分特定波長陽光轉為電能，又能讓適合植物生長的光線穿透下方供綠色蔬菜行光合作用。某研究團隊設計控制實驗：在相同溫度、濕度、二氧化碳濃度與光照強度下，分別以不同單色光照射等重的綠色波菜葉片 2 小時，記錄其氧氣釋放量；並測得該溫室屋頂太陽能板於某晴天平均發電功率為 **4 kW**，連續有效發電 **5 小時**。</p><table><thead><tr><th>實驗組別</th><th>照射光源顏色</th><th>葉片環境條件（溫度／CO₂／光強）</th><th>2 小時氧氣釋放總量（mL）</th></tr></thead><tbody><tr><td>甲</td><td>紅光</td><td>25°C ／ 0.04% ／ 固定光強</td><td>24.5 mL</td></tr><tr><td>乙</td><td>綠光</td><td>25°C ／ 0.04% ／ 固定光強</td><td>3.2 mL</td></tr><tr><td>丙</td><td>藍光</td><td>25°C ／ 0.04% ／ 固定光強</td><td>22.8 mL</td></tr></tbody></table>"}], "questions": [{"number": 1, "group_id": null, "domain": "物理（流體力學魔王題型）", "concept_tag": "浮體浮力原理與排開液體體積", "difficulty": "高階", "current_event_ref": "", "stem": "小哲取一塊密度為 0.6 g/cm³、體積為 100 cm³ 的實心木塊，先後輕輕放入裝有純水（密度 1.0 g/cm³）的甲燒杯，以及裝有濃食鹽水（密度 1.2 g/cm³）的乙燒杯中（兩杯液體均夠深）。待木塊靜止平衡後，比較木塊在甲、乙兩杯中所受的**浮力大小**以及**沒入液面下的體積**，下列何者正確？", "options": {"A": "乙杯中食鹽水密度較大，所以木塊在乙杯受到的浮力大於甲杯，沒入體積也較大。", "B": "木塊在兩杯中皆為浮體，故所受浮力完全相等（均為 60 gw）；但在乙杯中沒入液面下的體積比甲杯小。", "C": "木塊在甲杯受到的浮力大於乙杯，因為在純水中沒入的體積較多。", "D": "無論在純水或濃食鹽水中，木塊沒入液面下的體積都是固定的 50 cm³。"}, "answer": "B", "explanation": "木塊密度（0.6）皆小於純水（1.0）與鹽水（1.2），故在兩杯中皆呈**浮體**！依浮體平衡原理：`浮力 B ＝ 木塊重量 ＝ 0.6 × 100 ＝ 60 gw`，因此**兩杯浮力完全相等**！再由 `B = V_沒入 × D_液` 可知：甲杯沒入 `60 / 1.0 = 60 cm³`，乙杯沒入 `60 / 1.2 = 50 cm³`（乙杯沒入較小），選 (B)！", "trap_note": "浮力最常考誤區：以為「海水／鹽水密度大＝浮體受的浮力變大」！錯！浮體浮力永遠只等於物重，鹽水只是讓你「浮出來一點（排開體積變小）」！"}, {"number": 2, "group_id": null, "domain": "物理（電學與電路圖）", "concept_tag": "串聯與並聯電功率比較及電表接法", "difficulty": "高階", "current_event_ref": "", "stem": "實驗室有甲（電阻 10 Ω）、乙（電阻 20 Ω）兩個燈泡與完全相同的電池。老師先將兩燈泡接成圖(一)「串聯電路」，再接成圖(二)「並聯電路」（假設燈泡電阻固定不隨溫度變化）。關於電表接法與兩燈泡亮度（電功率）的比較，下列何者正確？<div class='svg-wrap'><svg width='430' height='185' viewBox='0 0 430 185' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='430' height='185' fill='#fff'/><rect x='15' y='15' width='190' height='155' rx='8' fill='#f8fafc' stroke='#cbd5e1'/><text x='55' y='34' font-size='12' font-weight='bold' fill='#1e3a8a'>圖(一) 串聯電路</text><rect x='45' y='52' width='130' height='92' fill='none' stroke='#334155' stroke-width='2'/><rect x='75' y='136' width='70' height='16' fill='#f8fafc'/><line x1='96' y1='132' x2='96' y2='156' stroke='#111' stroke-width='3'/><line x1='116' y1='138' x2='116' y2='150' stroke='#111' stroke-width='2'/><text x='98' y='165' font-size='10'>電池</text><circle cx='80' cy='52' r='13' fill='#fef08a' stroke='#ca8a04' stroke-width='2'/><text x='74' y='56' font-size='11' font-weight='bold'>甲</text><circle cx='140' cy='52' r='13' fill='#fef08a' stroke='#ca8a04' stroke-width='2'/><text x='134' y='56' font-size='11' font-weight='bold'>乙</text><text x='66' y='78' font-size='10'>10 Ω</text><text x='126' y='78' font-size='10'>20 Ω</text><rect x='225' y='15' width='190' height='155' rx='8' fill='#f8fafc' stroke='#cbd5e1'/><text x='265' y='34' font-size='12' font-weight='bold' fill='#166534'>圖(二) 並聯電路</text><rect x='255' y='52' width='130' height='92' fill='none' stroke='#334155' stroke-width='2'/><line x1='255' y1='96' x2='385' y2='96' stroke='#334155' stroke-width='2'/><rect x='285' y='136' width='70' height='16' fill='#f8fafc'/><line x1='306' y1='132' x2='306' y2='156' stroke='#111' stroke-width='3'/><line x1='326' y1='138' x2='326' y2='150' stroke='#111' stroke-width='2'/><text x='308' y='165' font-size='10'>電池</text><circle cx='320' cy='52' r='13' fill='#fef08a' stroke='#ca8a04' stroke-width='2'/><text x='314' y='56' font-size='11' font-weight='bold'>甲</text><circle cx='320' cy='96' r='13' fill='#fef08a' stroke='#ca8a04' stroke-width='2'/><text x='314' y='100' font-size='11' font-weight='bold'>乙</text><text x='340' y='56' font-size='10'>10 Ω</text><text x='340' y='100' font-size='10'>20 Ω</text></svg></div>", "options": {"A": "圖(一) 串聯時「甲燈泡較亮」；圖(二) 並聯時「乙燈泡較亮」。", "B": "圖(一) 串聯時「乙燈泡較亮」；圖(二) 並聯時「甲燈泡較亮」。", "C": "無論串聯或並聯，永遠都是電阻大的乙燈泡較亮。", "D": "若想測量圖(一) 電池提供的總電流，應將安培計「並聯」直接接在電池正負兩極上。"}, "answer": "B", "explanation": "• **圖(一) 串聯電路**：電流 I 相同，由 `P = I²R` 可知電功率與電阻 R 成正比 → 乙（20 Ω）> 甲（10 Ω），**乙較亮**！\n• **圖(二) 並聯電路**：電壓 V 相同，由 `P = V²/R` 可知電功率與電阻 R 成反比 → 甲（10 Ω）< 乙（20 Ω），甲電流較大，**甲較亮**！選 (B)。\n(D) 安培計必須「串聯」使用，並聯接在電池兩極會造成短路燒毀儀器！", "trap_note": "電功率黃金口訣：「串聯電流同、看電阻正比（大R亮）；並聯電壓同、看電阻反比（小R亮）」！"}, {"number": 3, "group_id": null, "domain": "物理（熱學與地科跨科）", "concept_tag": "物質比熱差異與海陸風成因", "difficulty": "中階", "current_event_ref": "", "stem": "已知水的比熱為 `1.0 cal/(g·°C)`，乾砂土的比熱約為 `0.2 cal/(g·°C)`。小安取質量各 100 g、初溫皆為 25°C 的純水與乾砂土，用完全相同的穩定熱源同時加熱 5 分鐘。下列推論何者正確？", "options": {"A": "加熱 5 分鐘後，純水吸收的熱量遠多於乾砂土，因此純水溫度上升較多。", "B": "乾砂土比熱只有水的 1/5，吸收相同熱量時，乾砂土升溫速度是水的 5 倍。", "C": "因此沿海地區在晴朗的「白晝」時，海面氣溫比陸地高，空氣由陸地吹向海洋形成陸風。", "D": "把這杯純水倒掉一半只剩 50 g 後，水的比熱也會減半變為 0.5 cal/(g·°C)。"}, "answer": "B", "explanation": "由 `H = m × s × ΔT`，相同熱源加熱同時間代表「吸收熱量 H 相等」，質量 m 也相等，故 `ΔT` 與比熱 `s` 成反比：乾砂土比熱為水的 1/5 → 升溫是水的 **5 倍**，選 (B)。(C) 白晝陸地升溫快、氣溫高氣壓低，空氣上升，海面較涼氣壓高，故吹「海風（海→陸）」；(D) 比熱為物質特性，不隨質量改變。", "trap_note": "比熱小＝易熱易冷！白天陸地先熱→熱空氣上升→海風從海吹進來；夜晚陸地先冷→吹陸風。"}, {"number": 4, "group_id": null, "domain": "物理（波動與聲波）", "concept_tag": "超聲波回聲測距與聲音三要素", "difficulty": "基礎", "current_event_ref": "2026 海洋研究船探測", "stem": "某艘海洋研究船在海面上使用聲納系統垂直向海底發射超聲波（頻率 40,000 Hz），經過 **4 秒** 後接收到海底傳回的回聲。已知當時聲音在海水中的傳播速率為 **1,500 m/s**。關於此超聲波與海底深度的計算，何者正確？", "options": {"A": "海底深度約為 6,000 公尺，且人耳可以直接聽見 40,000 Hz 的超聲波聲音。", "B": "海底深度約為 3,000 公尺，且聲音在海水中傳播的速率比在空氣中快。", "C": "海底深度約為 3,000 公尺，但聲波一旦由空氣進入海水中，它的「頻率」會大幅變大。", "D": "超聲波的響度特別大，所以才能稱為超聲波，與振動頻率高低無關。"}, "answer": "B", "explanation": "回聲來回共走兩倍深度：`2d = v × t = 1,500 × 4 = 6,000 m` → 單程海底深度 `d = 3,000 m`！且聲速順序「固體 > 液體（海水 ~1,500 m/s）> 氣體（空氣 ~340 m/s）」，選 (B)。(A) 人耳聽覺範圍僅 20～20,000 Hz；(C) 進入不同介質時「波速、波長改變」，但**頻率由波源決定，維持不變**！", "trap_note": "回聲測距永遠記得「除以 2」！且「波速看介質、頻率看波源（換介質頻率不變）」。"}, {"number": 5, "group_id": null, "domain": "物理（牛頓定律魔王題型）", "concept_tag": "二力平衡 vs 作用力與反作用力（111 Q36 對應）", "difficulty": "高階", "current_event_ref": "", "stem": "體重 500 N 的學生安靜地雙腳站立在水平磅秤上，磅秤再平放在地面上。下列哪一組力量屬於牛頓第三運動定律中的**「作用力與反作用力」**？", "options": {"A": "「地球吸引學生的重力（向下 500 N）」與「磅秤支撐學生的向上正向力（向上 500 N）」。", "B": "「地球吸引學生的重力（向下 500 N）」與「學生吸引地球的萬有引力（向上 500 N）」。", "C": "「學生壓磅秤的力（向下 500 N）」與「地球吸引磅秤的重力」。", "D": "「磅秤支撐學生的正向力」與「地面支撐磅秤的正向力」。"}, "answer": "B", "explanation": "作用力與反作用力的鐵律是**「A 對 B 施力」↔「B 對 A 施力」**（主詞受詞直接互換，且作用在兩個不同物體上，永遠無法相互抵消）！(B) 「地球吸學生」↔「學生吸地球」完全符合；(A) 是學生身上同時受到的兩個力（地球給的重力＋磅秤給的正向力），兩者皆作用在「學生」同一物體上，屬於**二力平衡**（非反作用力）！選 (B)。", "trap_note": "對應 111 年會考全卷最低通過率 Q36（23.4%）！驗證法：把主詞受詞對調念一遍，「A 推 B ↔ B 推 A」才是反作用力；都在同一人身上的叫「二力平衡」！"}, {"number": 6, "group_id": null, "domain": "化學（氧化還原與活性）", "concept_tag": "元素對氧活性大小與還原劑判別", "difficulty": "中階", "current_event_ref": "", "stem": "小琳在實驗室將四種元素（鎂 Mg、碳 C、銅 Cu、鐵 Fe）與不同氧化物混合隔絕空氣加熱，記錄是否能發生反應如下表（○代表有反應、×代表無反應）：<br><table><thead><tr><th>加熱混合物</th><th>氧化鎂 (MgO)</th><th>氧化鐵 (Fe₂O₃)</th><th>氧化銅 (CuO)</th></tr></thead><tbody><tr><td>鎂粉 (Mg)</td><td>－</td><td>○</td><td>○</td></tr><tr><td>碳粉 (C)</td><td>×</td><td>○</td><td>○</td></tr><tr><td>鐵粉 (Fe)</td><td>×</td><td>－</td><td>○</td></tr><tr><td>銅粉 (Cu)</td><td>×</td><td>×</td><td>－</td></tr></tbody></table><br>依據實驗結果，下列推論何者正確？", "options": {"A": "四種元素對氧的活性大小順序為：鎂 > 鐵 > 碳 > 銅。", "B": "當「碳粉 ＋ 氧化鐵」加熱反應時，碳粉會奪取氧，本身作為「氧化劑」並被氧化成二氧化碳。", "C": "四種氧化物中，對氧最安定、最不容易把氧交出來的氧化物是氧化鎂（MgO）。", "D": "若將銅粉與氧化鐵混合加熱，會劇烈反應並產生大量純鐵。"}, "answer": "C", "explanation": "能搶走別人氧的數量愈多＝對氧活性愈大：鎂搶贏 2 個（鐵銅）且碳搶不贏鎂，故 `Mg > C > Fe > Cu`！因此氧化鎂中的氧被鎂抓得最緊、最安定（碳鐵銅都搶不走），選 (C)。(A) 碳應大於鐵；(B) 碳奪氧讓氧化鐵還原，自己是被氧化，故碳是「還原劑」；(D) 銅活性小於鐵，無反應。", "trap_note": "口訣：「本身活性大＝愛搶氧＝自己被氧化＝當別人的『還原劑』」；其氧化物則最安定難拆解！"}, {"number": 7, "group_id": null, "domain": "化學（質量守恆）", "concept_tag": "開放與密閉系統反應前後質量比較", "difficulty": "基礎", "current_event_ref": "", "stem": "將裝有 5 g 大理石（碳酸鈣 CaCO₃）的小試管放入盛有 30 g 稀鹽酸的錐形瓶中，並在電子天平上測得反應前總質量為 150.0 g（含瓶塞與玻璃容器）。甲組將瓶口「塞緊橡皮塞（密閉）」，乙組則「不塞瓶塞（敞口）」，兩組分別傾斜錐形瓶使兩者充分反應生成氯化鈣、水與二氧化碳氣體。反應結束後放回天平秤重，下列結果與解釋何者正確？", "options": {"A": "甲組總質量仍為 150.0 g；乙組因二氧化碳氣體逸散到空氣中，天平讀數小於 150.0 g。", "B": "乙組總質量變輕，代表化學反應中原本的碳原子已經徹底消滅不見了。", "C": "甲組因產生了二氧化碳氣體，總質量會上升變為 155.0 g。", "D": "只有甲組遵循質量守恆定律，乙組在開放空間中不遵守質量守恆定律。"}, "answer": "A", "explanation": "所有化學反應皆遵守「質量守恆定律」（原子種類與數目不增減），選 (A)。乙組天平讀數變小僅是因為生成的 CO₂ 氣體跑出容器外未被秤到，並非原子消滅或不守恆！", "trap_note": "只要反應有「氣體生成」且沒加蓋子，天平讀數會變小；若有「空氣中氧氣參與結合（如鐵生鏽、鎂燃燒）」且沒加蓋，固體質量反而會變重！"}, {"number": 8, "group_id": null, "domain": "化學（化學平衡）", "concept_tag": "可逆反應與酸鹼改變平衡移動", "difficulty": "中階", "current_event_ref": "", "stem": "鉻酸根離子與二鉻酸根離子在水溶液中存在如下可逆平衡反應：<br>`2 CrO₄²⁻（黃色） ＋ 2 H⁺ ⇌ Cr₂O₇²⁻（橘紅色） ＋ H₂O`<br>現有一杯呈現橘黃中間色的平衡水溶液，若小芸先滴入數滴「濃硫酸」，觀察顏色變化後，再滴入過量「氫氧化鈉」水溶液。溶液顏色依序會如何變化？", "options": {"A": "先變為「黃色」，加入氫氧化鈉後再變為「橘紅色」。", "B": "先變為「橘紅色」，加入氫氧化鈉後再變為「黃色」。", "C": "無論加酸或加鹼，溶液都永遠維持橘紅色不會改變。", "D": "加入硫酸後會立刻褪色變成無色透明溶液。"}, "answer": "B", "explanation": "依勒沙特列原理：① 滴入硫酸增加大量 `H⁺`，平衡向消耗 `H⁺` 的**右方**移動 → 產生更多橘紅色 `Cr₂O₇²⁻`；② 滴入氫氧化鈉（`OH⁻` 中和消耗 `H⁺`），平衡向補充 `H⁺` 的**左方**移動 → 變為黃色 `CrO₄²⁻`，選 (B)！", "trap_note": "記憶絕招：「酸（H⁺）在左邊，加酸往右跑（變橘紅）；加鹼吃掉 H⁺，往左補救（變黃）」！"}, {"number": 9, "group_id": null, "domain": "化學（有機化合物）", "concept_tag": "酯化反應條件與產物性質", "difficulty": "基礎", "current_event_ref": "", "stem": "實驗室中將「乙酸」與「乙醇」混合，並加入數滴「濃硫酸」作為催化劑與脫水劑後隔水加熱，冷卻後倒入飽和食鹽水或純水中，可聞到淡淡的水果香味。關於此反應與產物的敘述，何者正確？", "options": {"A": "此反應稱為「皂化反應」，產物為可溶於水的白色肥皂固體。", "B": "此反應稱為「酯化反應」，產物「乙酸乙酯」難溶於水且密度比水小，會浮在水面上層。", "C": "反應中加入的濃硫酸在反應後會全部變成酯類的一部分。", "D": "此反應屬於單純的物理溶解過程，並沒有新物質生成。"}, "answer": "B", "explanation": "有機酸（乙酸）＋醇（乙醇）在濃硫酸催化下生成具果香氣味的「酯類（乙酸乙酯）＋水」，稱為**酯化反應**；酯類難溶於水且密度小於水，會浮於水面形成油層，選 (B)。(A) 皂化反應是「油脂＋強鹼（NaOH）→ 脂肪酸鈉（肥皂）＋甘油」。", "trap_note": "分辨「酯化（酸＋醇＋濃硫酸→果香）」vs「皂化（油脂＋鹼→肥皂＋甘油）」！"}, {"number": 10, "group_id": null, "domain": "生物（酵素與消化）", "concept_tag": "酵素專一性、溫度與酸鹼度影響", "difficulty": "中階", "current_event_ref": "", "stem": "下表比較人體三種消化酵素的適合作用條件。小華將從口腔收集的「唾液澱粉酶」均分至甲、乙、丙三支試管並加入等量澱粉液：甲試管置於 **37°C、pH = 7**；乙試管先放入 **100°C 沸水煮 5 分鐘**再冷卻至 37°C（pH = 7）；丙試管置於 **0°C 冰浴**（pH = 7）30 分鐘後再回溫至 37°C。靜置反應後，三支試管內澱粉被分解的情況為何？<br><table><thead><tr><th>酵素名稱</th><th>主要分解對象</th><th>最適 pH 環境</th></tr></thead><tbody><tr><td>唾液澱粉酶</td><td>澱粉 → 麥芽糖</td><td>中性（約 pH 7）</td></tr><tr><td>胃蛋白酶</td><td>蛋白質 → 較小分子肽類</td><td>強酸性（約 pH 2）</td></tr><tr><td>胰蛋白酶（小腸）</td><td>蛋白質 → 胺基酸／肽類</td><td>弱鹼性（約 pH 8）</td></tr></tbody></table>", "options": {"A": "只有甲試管澱粉被分解；乙、丙兩管因酵素結構都已永久破壞而完全無法分解。", "B": "甲、丙兩管內的澱粉皆能被分解（乙管因高溫變性永久失去活性而無法分解）。", "C": "三支試管都能順利將澱粉分解完畢，只是乙管反應得最快。", "D": "甲試管若改加入蛋白質與胃液調成 pH = 2，唾液澱粉酶依然能快速分解蛋白質。"}, "answer": "B", "explanation": "酵素主成分為蛋白質：① 高溫（100°C 乙管）會使蛋白質結構**永久變性**，即使降回 37°C 也無法恢復活性；② 低溫（0°C 丙管）只是暫時抑制活性並未破壞結構，**回溫至 37°C 後即可恢復正常催化分解**！選 (B)。(D) 酵素具專一性且唾液澱粉酶不適強酸環境。", "trap_note": "高溫煮熟蛋回不到生蛋（不可逆變性）；低溫冷凍只是冬眠（回溫復活）！"}, {"number": 11, "group_id": null, "domain": "生物（細胞分裂與減數分裂）", "concept_tag": "體細胞分裂 vs 生殖細胞減數分裂", "difficulty": "基礎", "current_event_ref": "", "stem": "已知某種植物體細胞內的染色體數目為 `2n = 16` 條。比較該植物「根尖生長點進行細胞分裂」與「花藥中進行減數分裂產生花粉（配子）」的過程與結果，下列何者正確？", "options": {"A": "細胞分裂與減數分裂都只進行 1 次染色體複製與 1 次細胞分裂。", "B": "根尖細胞分裂完成後，每個子細胞含 16 條染色體；花藥減數分裂完成後，每個子細胞含 8 條染色體。", "C": "減數分裂會產生 2 個子細胞，且子細胞內的同源染色體仍然成對存在。", "D": "細胞分裂產生的子細胞染色體數目會減半為 8 條，才能維持世代遺傳穩定。"}, "answer": "B", "explanation": "① 體細胞「細胞分裂」：複製 1 次、分裂 1 次 → 產生 2 個子細胞，染色體維持 `2n = 16` 條（同源染色體成對）；② 產生配子的「減數分裂」：複製 1 次、連續分裂 2 次 → 產生 4 個子細胞，染色體減半為 `n = 8` 條（同源染色體分離不成對），選 (B)。", "trap_note": "口訣：「複一分一（2子、2n）生長修補；複一分二（4子、n）造精卵減半」。"}, {"number": 12, "group_id": null, "domain": "生物（植物體內運輸）", "concept_tag": "木質部與韌皮部構造功能及環狀剝皮", "difficulty": "中階", "current_event_ref": "", "stem": "果農為了觀察植物養分運輸或控制枝條生長，常進行樹皮環狀剝皮實驗。若將一株雙子葉木本果樹主幹接近地面的樹皮環狀剝除一圈（深及形成層外側，但未傷及內部木質部），經過一段時間後，下列現象與解釋何者最正確？", "options": {"A": "由於韌皮部被切斷，葉片製造的養分無法向下運送至根部，養分會在切口「上方」累積膨大，最終根部缺養分死亡導致整株枯死。", "B": "由於木質部被切斷，根部吸收的水分完全無法往上傳送，葉片在一天內就會因為無法進行光合作用而立刻乾枯。", "C": "切口「下方」會累積大量養分並長出巨型瘤狀物，因為養分主要由根部往葉片輸送。", "D": "韌皮部與木質部只負責支撐樹幹重量，與水分或養分運輸毫無關係。"}, "answer": "A", "explanation": "雙子葉木本植物莖的維管束排列成環狀：「韌皮部在外（樹皮內側）、形成層居中、木質部在內（木材）」。環狀剝皮會切斷外側的**韌皮部**，使葉片光合作用產生的蔗糖養分無法向下輸往根部而堆積於**切口上方**；根部細胞因得不到養分進行呼吸作用而死亡，最終失去吸水功能導致全株死亡，選 (A)。", "trap_note": "樹皮剝掉＝斷「韌皮部（輸養分）」→ 上方腫大、根先餓死！（不是斷木質部）"}, {"number": 13, "group_id": null, "domain": "地科（天文日地月）", "concept_tag": "月相盈虧、日月食與大潮小潮判讀", "difficulty": "高階", "current_event_ref": "2026 NASA Artemis II 月球探測連結", "stem": "觀察下方太陽、地球與月球公轉軌道相對位置示意圖（圖中甲、乙、丙、丁為月球公轉軌道上四個位置）。關於月球運行至各位置時地球上所見現象的敘述，何者正確？<div class='svg-wrap'><svg width='430' height='190' viewBox='0 0 430 190' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='430' height='190' fill='#0f172a'/><circle cx='48' cy='95' r='26' fill='#facc15'/><text x='36' y='99' font-size='12' font-weight='bold' fill='#713f12'>太陽</text><line x1='82' y1='65' x2='120' y2='65' stroke='#fde047' stroke-width='2'/><polygon points='125,65 117,61 117,69' fill='#fde047'/><line x1='82' y1='125' x2='120' y2='125' stroke='#fde047' stroke-width='2'/><polygon points='125,125 117,121 117,129' fill='#fde047'/><text x='82' y='56' font-size='10' fill='#fef08a'>太陽光</text><circle cx='270' cy='95' r='68' fill='none' stroke='#64748b' stroke-dasharray='4,4' stroke-width='1.5'/><circle cx='270' cy='95' r='17' fill='#3b82f6'/><path d='M 270,78 A 17,17 0 0,1 270,112 Z' fill='#1e293b'/><text x='258' y='125' font-size='11' font-weight='bold' fill='#93c5fd'>地球</text><circle cx='202' cy='95' r='8' fill='#cbd5e1'/><text x='184' y='83' font-size='12' font-weight='bold' fill='#fff'>甲</text><circle cx='270' cy='27' r='8' fill='#cbd5e1'/><text x='284' y='31' font-size='12' font-weight='bold' fill='#fff'>乙</text><circle cx='338' cy='95' r='8' fill='#cbd5e1'/><text x='350' y='99' font-size='12' font-weight='bold' fill='#fff'>丙</text><circle cx='270' cy='163' r='8' fill='#cbd5e1'/><text x='284' y='167' font-size='12' font-weight='bold' fill='#fff'>丁</text><text x='180' y='182' font-size='10' fill='#94a3b8'>地球北極上空俯視（逆時針公轉）</text></svg></div>", "options": {"A": "月球位於「甲」時為農曆初一（朔），地球上有機會發生「月食」且潮汐潮差最小。", "B": "月球位於「丙」時為農曆十五（望），此時日地月呈一直線，可能發生「月食」且為「大潮」。", "C": "月球位於「乙」或「丁」時，太陽與月球引力相加，會造成海水潮差最大的「大潮」。", "D": "由地球北極上空俯視，月球是順時針繞地球公轉，因此由滿月變為下弦月需要 15 天。"}, "answer": "B", "explanation": "太陽在左方照射：① 甲在日地之間＝農曆初一（朔／新月），可能發生「日食」且引力同向／共線造成「大潮」；② 丙在地球背光側＝農曆十五（望／滿月），可能進入地球本影發生「月食」，且日地月共線同樣造成「大潮」，選 (B)！③ 乙（下弦，逆時針轉：甲朔→丁上弦→丙望→乙下弦）與丁（上弦）引力垂直，為潮差最小的「小潮」。", "trap_note": "重點記憶：日食、月食與「大潮」都發生在日地月排成一直線的初一（甲）與十五（丙）；初七八、廿二三垂直時才是小潮！"}, {"number": 14, "group_id": null, "domain": "地科（地質事件時序）", "concept_tag": "地層截切定律與相對年代排序", "difficulty": "中階", "current_event_ref": "", "stem": "地質學家在野外調查一處未曾倒轉的垂直岩層剖面，記錄如下：「最下方為砂岩層、中間為頁岩層、最上方為礫岩層，且三層沉積岩一起被一條傾斜的『斷層』錯動切斷；最後，一條垂直的『火成岩脈』從地底貫穿了上述三層沉積岩以及該條斷層。」根據地質年代判讀法則，這五個地質事件發生的正確先後順序（由最早到最新）為何？", "options": {"A": "斷層錯動 → 砂岩沉積 → 頁岩沉積 → 礫岩沉積 → 火成岩脈入侵", "B": "火成岩脈入侵 → 礫岩沉積 → 頁岩沉積 → 砂岩沉積 → 斷層錯動", "C": "砂岩沉積 → 頁岩沉積 → 礫岩沉積 → 斷層錯動 → 火成岩脈入侵", "D": "砂岩沉積 → 火成岩脈入侵 → 斷層錯動 → 頁岩沉積 → 礫岩沉積"}, "answer": "C", "explanation": "地質相對年代兩大定律：① **疊置定律**（未倒轉時，下老上新）：砂岩 → 頁岩 → 礫岩；② **截切定律**（被切斷的較老，切斷別人且自己完整未被切斷的較年輕）：斷層切斷三層沉積岩，而火成岩脈又貫穿了斷層本身，故火成岩脈最年輕！順序為 `砂岩 → 頁岩 → 礫岩 → 斷層 → 火成岩脈`，選 (C)。", "trap_note": "地層排序口訣：「誰把別人切斷誰就比較年輕，被切斷的比較老」！"}, {"number": 15, "group_id": "N_G1", "domain": "跨科題組（地科天文尺度）", "concept_tag": "光年物理意義與宇宙尺度（2026 諾貝爾物理獎）", "difficulty": "基礎", "current_event_ref": "2026 諾貝爾物理獎冰立方天文台", "stem": "【題組一】提到南極冰立方天文台捕捉來自「數億光年外」黑洞的高能微中子。在天文學中，「光年」是表示哪一種物理量的單位？又若微中子幾乎以接近光速行進 1 億光年的距離來到地球，代表這顆微中子出發的時間約在何時？", "options": {"A": "「時間」單位 ／ 約 1 億秒前從黑洞出發", "B": "「距離」單位 ／ 約 1 億年前（地球恐龍仍生活的白堊紀時代附近）從黑洞出發", "C": "「亮度」單位 ／ 代表黑洞溫度高達 1 億度", "D": "「質量」單位 ／ 代表微中子重達 1 億公克"}, "answer": "B", "explanation": "**光年是「距離」單位**（光在真空中一年行進的距離）。因此微中子跨越 1 億光年來到地球，代表它早在約 1 億年前就出發了，選 (B)。", "trap_note": "會考萬年必考防呆題：看到「光『年』」千萬別選時間，它是「距離」單位！"}, {"number": 16, "group_id": "N_G1", "domain": "跨科題組（物理光學）", "concept_tag": "光線折射定律與介質波速", "difficulty": "中階", "current_event_ref": "2026 南極冰立方輻射光學", "stem": "承【題組一】，當這道微弱的藍色光線在「南極純淨冰層」與「感測器內部真空／空氣腔室」的界面間傳播時，若一束光線由**空氣**斜射進入**冰層**中，關於光線偏折方向與物理量變化的敘述，何者正確？", "options": {"A": "光速在冰中比在空氣中慢，因此光線進入冰層後會「偏向法線」折射，且光的「頻率」不變。", "B": "光速在冰中比在空氣中快，因此光線進入冰層後會「偏離法線」折射。", "C": "光線進入冰層後「頻率」會大幅降低，導致藍光變成紅外線。", "D": "只要光線斜射進入不同介質，行進方向一定保持直線完全不偏折。"}, "answer": "A", "explanation": "光速順序：`真空／空氣 > 水／冰 > 玻璃`。光由快介質（空氣）斜射進入慢介質（冰）時，行進方向**偏向法線**（折射角 < 入射角），且換介質時光波**頻率不變**、波速與波長變小，選 (A)。", "trap_note": "口訣：「快到慢，偏向法線（夾角變小）；慢到快，偏離法線（夾角變大）；頻率永遠看光源不改變」！"}, {"number": 17, "group_id": "N_G1", "domain": "跨科題組（科學數據推論）", "concept_tag": "實驗選址數據權衡與科學推論", "difficulty": "中階", "current_event_ref": "2026 南極冰立方觀測條件", "stem": "根據【題組一】的南極冰層深度觀測數據表，科學家最終選擇將主要光學感測器埋設在「1,500 ～ 2,500 公尺」深處，而非較容易鑽探的淺層（0 ～ 500 公尺），最主要的科學考量為何？", "options": {"A": "深層藍冰可過濾掉絕大多數來自大氣的宇宙射線雜訊（< 1%），且高壓排除氣泡後透明度極高，利於感測器精準捕捉微弱藍光。", "B": "淺層雪冰因為溫度太高，一遇到藍光就會立刻全部融化成沸水。", "C": "深層 2,000 公尺處已經穿過整個地球到達北極海，可以直接接收陽光。", "D": "因為 0～500 公尺淺層冰完全不透明，所以重力在那裡會消失為零。"}, "answer": "A", "explanation": "對照數據表兩大指標：在 1,500～2,500 m 深處，宇宙射線雜訊干擾率從 100% 暴降至 **< 1%**，同時高壓把雪冰氣泡壓出使透明度由極低變為**極高**（猶如透明玻璃），讓微弱藍光順利抵達感測器，選 (A)。", "trap_note": "科學閱讀表格題就是把「兩個欄位的優勢（低雜訊＋高透明）」精準整合起來。"}, {"number": 18, "group_id": "N_G2", "domain": "跨科題組（生物光合作用）", "concept_tag": "植物葉綠素光譜吸收與光合作用速率（2026 科技農業）", "difficulty": "中階", "current_event_ref": "2026 半透光鈣鈦礦太陽能溫室", "stem": "觀察【題組二】三種色光實驗結果表：乙組（照射綠光）2 小時釋放的氧氣量只有 3.2 mL，遠低於甲組（紅光 24.5 mL）與丙組（藍光 22.8 mL）。這最主要印證了國中生物與物理光學中的哪一個原理？", "options": {"A": "綠色波菜葉片看起來是綠色，是因為葉綠素主要吸收紅光與藍光行光合作用，並將大部分綠光「反射」出去而不吸收。", "B": "綠色光線的能量比紅光與藍光強一百倍，所以把葉綠素全部燒毀了。", "C": "植物行光合作用只能釋放二氧化碳，表中的氧氣都是太陽能板產生的。", "D": "波菜在黑暗中釋放的氧氣量會比在紅光下還要高。"}, "answer": "A", "explanation": "物體呈現某顏色是因為它「反射」該色光、吸收其他色光！綠色葉片反射綠光、吸收紅光與藍光進行光合作用（釋放 O₂），因此單照綠光時光合作用效率最低；這也正是 2026 半透光太陽能溫室可設計「吸收綠光發電、讓紅藍光穿透給作物生長」的科學原理！選 (A)。", "trap_note": "跨生物與物理色光經典整合：「綠色葉片＝反射綠光（幾乎不用綠光行光合作用）、吸收紅藍光」！"}, {"number": 19, "group_id": "N_G2", "domain": "跨科題組（科學探究變因）", "concept_tag": "操縱、控制與應變變因判別", "difficulty": "基礎", "current_event_ref": "2026 太陽能溫室實驗", "stem": "承【題組二】的色光光合作用實驗設計表，下列關於此實驗各項「變因」的對應，何者完全正確？", "options": {"A": "操縱變因：氧氣釋放總量 ／ 控制變因：照射光源顏色 ／ 應變變因：環境溫度", "B": "操縱變因：照射光源顏色 ／ 控制變因：溫度、CO₂ 濃度與光照強度 ／ 應變變因：2 小時氧氣釋放總量", "C": "操縱變因：溫度與 CO₂ 濃度 ／ 控制變因：葉片種類 ／ 應變變因：太陽能板功率", "D": "三個組別沒有設定任何控制變因，因此無法比較不同色光的影響。"}, "answer": "B", "explanation": "實驗刻意改變的唯一條件是「照射光源顏色（紅／綠／藍）」＝**操縱變因**；刻意保持完全不變的條件（溫度 25°C、CO₂ 0.04%、固定光強與波菜葉片）＝**控制變因**；最後測量記錄的結果（氧氣釋放總量）＝**應變變因**，選 (B)。", "trap_note": "三變因口訣：「我改的＝操縱、不能動＝控制、量結果＝應變」。"}, {"number": 20, "group_id": "N_G2", "domain": "跨科題組（物理電能量計算）", "concept_tag": "電功率 kW 與電能「度 (kWh)」換算", "difficulty": "基礎", "current_event_ref": "2026 鈣鈦礦太陽能發電", "stem": "根據【題組二】所述，該溫室屋頂太陽能板於某晴天平均發電功率為 **4 kW**，連續有效發電 **5 小時**。請問這 5 小時總共發電多少「度（千瓦・小時，kWh）」，約相當於多少焦耳（J）的電能？（1 度 ＝ 3.6 × 10⁶ J）", "options": {"A": "0.8 度 ／ 約 2.88 × 10⁶ J", "B": "9 度 ／ 約 3.24 × 10⁷ J", "C": "20 度 ／ 約 7.2 × 10⁷ J", "D": "20 度 ／ 約 7.2 × 10⁴ J"}, "answer": "C", "explanation": "電能（度） `E = P (kW) × t (h) = 4 kW × 5 h = 20 度（kWh）`！換算焦耳：`20 × 3.6 × 10⁶ J = 72 × 10⁶ J = 7.2 × 10⁷ J`，選 (C)。", "trap_note": "計算「度」必須用 **千瓦 (kW) × 小時 (h)**，別忘了 1 kWh = 1,000 W × 3,600 s = 3.6 × 10⁶ J！"}]};
+const GRADE_THRESHOLDS = [[0.94, "A++", "精熟（頂標）"], [0.88, "A+", "精熟（前標）"], [0.8, "A", "精熟"], [0.68, "B++", "基礎（中上）"], [0.55, "B+", "基礎（中段）"], [0.37, "B", "基礎"], [0.0, "C", "待加強"]];
+
+const state = {
+  answers: {},
+  flagged: {},
+  submitted: false,
+  wrongOnly: false,
+  fontSize: 16,
+  remainingSec: (EXAM.suggested_minutes || 35) * 60,
+  timerId: null
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function changeFont(delta) {
+  state.fontSize = Math.max(13, Math.min(22, state.fontSize + delta));
+  document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+function startTimer() {
+  if (state.timerId) clearInterval(state.timerId);
+  state.timerId = setInterval(() => {
+    if (state.submitted) return;
+    if (state.remainingSec > 0) state.remainingSec--;
+    const m = Math.floor(state.remainingSec / 60);
+    const s = state.remainingSec % 60;
+    document.getElementById("timerDisplay").textContent =
+      `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }, 1000);
+}
+
+function stripHtml(htmlStr) {
+  const div = document.createElement("div");
+  div.innerHTML = htmlStr || "";
+  return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
+}
+
+function renderExam() {
+  document.getElementById("examIntro").textContent = EXAM.intro || "";
+  const meta = document.getElementById("introMeta");
+  meta.innerHTML = `
+    <span class="meta-tag">📅 日期：${EXAM.date}</span>
+    <span class="meta-tag">📚 科目：${EXAM.subject}科</span>
+    <span class="meta-tag">📝 總題數：${EXAM.questions.length} 題</span>
+    <span class="meta-tag">⏱ 建議時間：${EXAM.suggested_minutes || 35} 分鐘</span>
+    <span class="meta-tag">📰 本週時事融合題：${EXAM.questions.filter(q => q.current_event_ref).length} 題</span>
+  `;
+
+  const navGrid = document.getElementById("navGrid");
+  navGrid.innerHTML = "";
+  EXAM.questions.forEach(q => {
+    const btn = document.createElement("button");
+    btn.className = "nav-dot";
+    btn.id = `nav-${q.number}`;
+    btn.textContent = q.number;
+    btn.onclick = () => document.getElementById(`qcard-${q.number}`).scrollIntoView({behavior:"smooth", block:"center"});
+    navGrid.appendChild(btn);
+  });
+
+  const root = document.getElementById("questionsRoot");
+  root.innerHTML = "";
+
+  const renderedGroups = new Set();
+  const groupMap = {};
+  (EXAM.groups || []).forEach(g => groupMap[g.id] = g);
+
+  EXAM.questions.forEach(q => {
+    if (q.group_id && !renderedGroups.has(q.group_id) && groupMap[q.group_id]) {
+      renderedGroups.add(q.group_id);
+      const g = groupMap[q.group_id];
+      const gDiv = document.createElement("section");
+      gDiv.className = "group-banner";
+      gDiv.id = `group-${g.id}`;
+      gDiv.innerHTML = `
+        <div class="group-title">📖 ${g.title}</div>
+        <div class="passage-box">${g.content_html}</div>
+      `;
+      root.appendChild(gDiv);
+    }
+
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.id = `qcard-${q.number}`;
+    const eventBadge = q.current_event_ref ? `<span class="q-tag">📰 時事：${q.current_event_ref}</span>` : "";
+    const diffBadge = q.difficulty ? `<span class="q-tag">難度：${q.difficulty}</span>` : "";
+
+    let optsHtml = "";
+    ["A", "B", "C", "D"].forEach(letter => {
+      optsHtml += `
+        <label class="opt-label" id="opt-${q.number}-${letter}">
+          <input type="radio" name="q_${q.number}" value="${letter}" onchange="selectAnswer(${q.number}, '${letter}')">
+          <span><strong>(${letter})</strong> ${q.options[letter]}</span>
+        </label>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-num-badge">
+          <span>第 ${q.number} 題</span>
+          <div class="q-tags">
+            <span class="q-tag">${q.domain}</span>
+            <span class="q-tag">${q.concept_tag}</span>
+            ${diffBadge}
+            ${eventBadge}
+          </div>
+        </div>
+        <button class="flag-btn" id="flag-${q.number}" onclick="toggleFlag(${q.number})">☆ 標記待查</button>
+      </div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explanation" id="exp-${q.number}"></div>
+    `;
+    root.appendChild(card);
+  });
+
+  updateProgress();
+  startTimer();
+}
+
+function selectAnswer(num, letter) {
+  if (state.submitted) return;
+  state.answers[num] = letter;
+  ["A", "B", "C", "D"].forEach(l => {
+    const el = document.getElementById(`opt-${num}-${l}`);
+    if (el) el.classList.toggle("selected", l === letter);
+  });
+  const nav = document.getElementById(`nav-${num}`);
+  if (nav) nav.classList.add("answered");
+  updateProgress();
+}
+
+function toggleFlag(num) {
+  state.flagged[num] = !state.flagged[num];
+  const btn = document.getElementById(`flag-${num}`);
+  btn.classList.toggle("active", state.flagged[num]);
+  btn.textContent = state.flagged[num] ? "★ 已標記待查" : "☆ 標記待查";
+  const nav = document.getElementById(`nav-${num}`);
+  nav.classList.toggle("flagged", state.flagged[num]);
+  if (state.submitted) refreshExportPrompt();
+}
+
+function updateProgress() {
+  const total = EXAM.questions.length;
+  const done = Object.keys(state.answers).length;
+  document.getElementById("progressDisplay").textContent = `${done} / ${total}`;
+  document.getElementById("bottomStatus").textContent =
+    state.submitted ? "已完成批改，可複製錯題給 Gemini 複習" : `已作答 ${done} / ${total} 題`;
+}
+
+function calcGrade(rate) {
+  for (const [minRate, grade, desc] of GRADE_THRESHOLDS) {
+    if (rate >= minRate) return { grade, desc };
+  }
+  return { grade: "C", desc: "待加強" };
+}
+
+function submitExam() {
+  const total = EXAM.questions.length;
+  const done = Object.keys(state.answers).length;
+  if (done < total) {
+    const ok = confirm(`還有 ${total - done} 題尚未作答，確定要直接交卷批改嗎？`);
+    if (!ok) return;
+  }
+
+  state.submitted = true;
+  if (state.timerId) clearInterval(state.timerId);
+
+  let correctCount = 0;
+  const domainStats = {};
+
+  EXAM.questions.forEach(q => {
+    const userAns = state.answers[q.number] || "未作答";
+    const isCorrect = userAns === q.answer;
+    if (isCorrect) correctCount++;
+
+    if (!domainStats[q.domain]) domainStats[q.domain] = { total: 0, correct: 0 };
+    domainStats[q.domain].total++;
+    if (isCorrect) domainStats[q.domain].correct++;
+
+    // Lock inputs and highlight
+    ["A", "B", "C", "D"].forEach(l => {
+      const el = document.getElementById(`opt-${q.number}-${l}`);
+      const inp = el.querySelector("input");
+      inp.disabled = true;
+      el.classList.remove("selected");
+      if (l === q.answer) el.classList.add("correct-opt");
+      else if (l === userAns && !isCorrect) el.classList.add("wrong-opt");
+    });
+
+    const nav = document.getElementById(`nav-${q.number}`);
+    nav.classList.remove("answered");
+    nav.classList.add(isCorrect ? "correct" : "wrong");
+
+    const exp = document.getElementById(`exp-${q.number}`);
+    exp.classList.add("show");
+    exp.innerHTML = `
+      <div class="exp-status ${isCorrect ? 'ok' : 'err'}">
+        ${isCorrect ? '✅ 答對！' : `❌ 答錯（你的作答：${userAns} ｜ 正確答案：${q.answer}）`}
+      </div>
+      <div><strong>【考點】</strong>${q.domain} — ${q.concept_tag}</div>
+      <div style="margin-top:6px;"><strong>【詳解】</strong>${q.explanation}</div>
+      ${q.trap_note ? `<div style="margin-top:6px;color:var(--accent);"><strong>【會考誘答陷阱提醒】</strong>${q.trap_note}</div>` : ""}
+    `;
+  });
+
+  const rate = total > 0 ? correctCount / total : 0;
+  const pct = Math.round(rate * 100);
+  const g = calcGrade(rate);
+
+  document.getElementById("scoreHero").innerHTML = `
+    <div class="stat-box"><div class="stat-val">${correctCount} / ${total}</div><div class="stat-lbl">答對題數</div></div>
+    <div class="stat-box"><div class="stat-val">${pct}%</div><div class="stat-lbl">答對率</div></div>
+    <div class="stat-box"><div class="stat-val">${g.grade}</div><div class="stat-lbl">會考落點預估（${g.desc}）</div></div>
+    <div class="stat-box"><div class="stat-val">${total - correctCount} 題</div><div class="stat-lbl">待補救錯題數</div></div>
+  `;
+
+  let rows = "";
+  Object.entries(domainStats).forEach(([dom, st]) => {
+    const p = Math.round((st.correct / st.total) * 100);
+    rows += `<tr><td>${dom}</td><td>${st.correct} / ${st.total}</td><td>${p}%</td><td>${p < 70 ? '⚠️ 優先補強' : '✅ 穩定'}</td></tr>`;
+  });
+  document.getElementById("domainBreakdown").innerHTML = `
+    <table class="domain-table">
+      <thead><tr><th>領域／單元</th><th>答對題數</th><th>正確率</th><th>診斷建議</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  document.getElementById("resultCard").classList.add("show");
+  document.getElementById("submitBtn").style.display = "none";
+  document.getElementById("resetBtn").style.display = "inline-block";
+  updateProgress();
+  refreshExportPrompt();
+  document.getElementById("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function buildGeminiPrompt() {
+  const includeFlagged = document.getElementById("includeFlagged")?.checked ?? true;
+  const groupMap = {};
+  (EXAM.groups || []).forEach(g => groupMap[g.id] = g);
+
+  const total = EXAM.questions.length;
+  const correctCount = EXAM.questions.filter(q => state.answers[q.number] === q.answer).length;
+  const pct = Math.round((correctCount / total) * 100);
+  const g = calcGrade(correctCount / total);
+
+  const targets = EXAM.questions.filter(q => {
+    const isWrong = (state.answers[q.number] || "未作答") !== q.answer;
+    const isFlagged = !!state.flagged[q.number];
+    return isWrong || (includeFlagged && isFlagged);
+  });
+
+  if (targets.length === 0) {
+    return `你是一位專精台灣 108 課綱「國中教育會考（${EXAM.subject}科）」的金牌一對一家教。
+我今年國三、明年要考國中會考，剛剛做完【${EXAM.title}】拿了滿分（${correctCount}/${total} 題全對，預估等級 ${g.grade}），而且沒有標記不確定的題目！
+請幫我從這份考卷涵蓋的主題（${[...new Set(EXAM.questions.map(q=>q.concept_tag))].join('、')}）中，挑出 3 個會考最容易出現「進階誘答變化題」的觀念，用一問一答的方式出 3 題高難度 A++ 挑戰題考考我，等我作答後再講解！`;
+  }
+
+  const headerPrompt = `你是一位專精台灣 108 課綱「國中教育會考（${EXAM.subject}科）」的金牌一對一家教。
+我今年國三，明年就要參加國中教育會考。以下是我剛做完【${EXAM.title}】後的錯題（以及我沒把握的標記題），請你嚴格按照以下 5 個教學步驟，陪我把觀念徹底糾正：
+
+【對你的教學要求（請務必遵守）】
+1. **先診斷我的錯誤思維**：先根據「我選的答案」和「正確答案」的差異，一針見血指出我可能是哪個觀念搞混、或掉進了哪種會考常見誘答陷阱。
+2. **用國三聽得懂的白話講解解題線索**：不要只照唸制式詳解！請帶我抓出題幹關鍵字／圖表數據／文意轉折，一步步推導正確答案，並簡要說明其他錯誤選項錯在哪。
+3. **觀念對照表或記憶口訣**：針對這題背後的核心考點，幫我整理一個「30 秒能看懂的小表格或口訣」，避免下次再錯。
+4. **互動式過關檢驗（最重要！）**：請**一次只講解 1 題**（不要一次把全部錯題一口氣寫完！），每講完 1 題後，請立刻出 1 題「同觀念的會考等級四選一類題」考我，等我回覆答案並確認我真的懂了，再進入下一題。
+5. **最後總結弱點處方籤**：等所有錯題都複習過關後，請幫我總結這份考卷我最容易錯的 3 個觀念盲點，以及考前必記重點。
+
+==================================================
+【本次測驗成績概況】
+- 測驗名稱：${EXAM.title}
+- 測驗日期：${EXAM.date}
+- 科目：國中會考「${EXAM.subject}科」
+- 成績：${correctCount} / ${total} 題（答對率 ${pct}%，預估會考落點：${g.grade}）
+- 本次匯出待糾正題數：${targets.length} 題
+==================================================
+`;
+
+  let body = "";
+  targets.forEach((q, idx) => {
+    const userAns = state.answers[q.number] || "未作答";
+    const userAnsText = q.options[userAns] ? `(${userAns}) ${stripHtml(q.options[userAns])}` : "未作答";
+    const correctAnsText = `(${q.answer}) ${stripHtml(q.options[q.answer])}`;
+    const statusTag = userAns === q.answer ? "【標記不確定但猜對】" : "【答錯】";
+    let groupContext = "";
+    if (q.group_id && groupMap[q.group_id]) {
+      groupContext = `
+[題組閱讀材料 — ${groupMap[q.group_id].title}]
+${stripHtml(groupMap[q.group_id].content_html)}
+`;
+    }
+    const trapText = q.trap_note ? stripHtml(q.trap_note) : "請協助診斷學生混淆的核心觀念與誘答陷阱";
+    body += `
+--- 第 ${idx + 1} 題待糾正（原卷第 ${q.number} 題）${statusTag} ---
+領域／核心考點：${q.domain} ／ ${q.concept_tag}${q.current_event_ref ? '（時事結合：' + q.current_event_ref + '）' : ''}${groupContext}
+題目：${stripHtml(q.stem)}
+完整選項：
+(A) ${stripHtml(q.options.A)}
+(B) ${stripHtml(q.options.B)}
+(C) ${stripHtml(q.options.C)}
+(D) ${stripHtml(q.options.D)}
+▶ 我的錯誤／作答選項：${userAnsText}
+▶ 正確答案：${correctAnsText}
+▶ 觀念盲點提示：${trapText}
+▶ 原卷解析重點：${stripHtml(q.explanation)}
+`;
+  });
+
+  return headerPrompt + body + `
+請先從「第 1 題待糾正」開始以蘇格拉底式提問帶我診斷觀念盲點，講解完後出 1 題類題考我！`;
+}
+
+function refreshExportPrompt() {
+  const box = document.getElementById("promptPreview");
+  if (box) box.value = buildGeminiPrompt();
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("aria-hidden", "true");
+  ta.style.position = "fixed";
+  ta.style.top = "0";
+  ta.style.left = "-9999px";
+  ta.style.width = "2em";
+  ta.style.height = "2em";
+  ta.style.padding = "0";
+  ta.style.border = "none";
+  ta.style.outline = "none";
+  ta.style.boxShadow = "none";
+  ta.style.background = "transparent";
+  ta.style.fontSize = "16px";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+
+  // iPadOS / iOS Safari 相容選取寫法
+  ta.contentEditable = true;
+  ta.readOnly = false;
+  ta.focus();
+  ta.select();
+  try {
+    ta.setSelectionRange(0, text.length);
+  } catch (e) {}
+
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyWrongPrompt() {
+  const text = buildGeminiPrompt();
+  let copied = false;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (err) {
+      copied = fallbackCopyText(text);
+    }
+  } else {
+    copied = fallbackCopyText(text);
+  }
+
+  if (copied) {
+    showToast("✅ 已複製錯題與家教提示詞！可直接貼給 Gemini 觀念除錯家教");
+  } else {
+    const box = document.getElementById("promptPreview");
+    if (box) {
+      box.readOnly = false;
+      box.focus();
+      box.select();
+      try { box.setSelectionRange(0, box.value.length); } catch (e) {}
+      try { copied = document.execCommand("copy"); } catch (e) {}
+      box.readOnly = true;
+    }
+    showToast(copied ? "✅ 已複製錯題與家教提示詞！" : "⚠️ 請長按下方文字框全選複製，或改點「下載錯題 TXT 檔」");
+  }
+}
+
+function downloadWrongPrompt() {
+  const text = buildGeminiPrompt();
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${EXAM.date}_${EXAM.subject}_會考錯題給Gemini複習.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("💾 已下載錯題 TXT 檔！");
+}
+
+function toggleWrongOnly() {
+  state.wrongOnly = !state.wrongOnly;
+  EXAM.questions.forEach(q => {
+    const card = document.getElementById(`qcard-${q.number}`);
+    const isCorrect = state.answers[q.number] === q.answer;
+    if (state.wrongOnly && isCorrect && !state.flagged[q.number]) {
+      card.style.display = "none";
+    } else {
+      card.style.display = "block";
+    }
+  });
+  showToast(state.wrongOnly ? "🔍 目前僅顯示錯題與標記題" : "📋 已顯示全部題目");
+}
+
+function resetExam() {
+  if (!confirm("確定要清除作答紀錄並重新作答嗎？")) return;
+  state.answers = {};
+  state.flagged = {};
+  state.submitted = false;
+  state.wrongOnly = false;
+  state.remainingSec = (EXAM.suggested_minutes || 35) * 60;
+  document.getElementById("resultCard").classList.remove("show");
+  document.getElementById("submitBtn").style.display = "inline-block";
+  document.getElementById("resetBtn").style.display = "none";
+  renderExam();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+renderExam();
+</script>
+</body>
+</html>
