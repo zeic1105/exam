@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>20261225 國中教育會考模擬試題（國文科）</title>
+<style>
+  :root {
+    --primary: #8B2635;
+    --accent: #C05621;
+    --badge-bg: #FDF2F2;
+    --bg: #F6F7FB;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --ok-bg: #ECFDF5;
+    --ok-border: #10B981;
+    --ok-text: #065F46;
+    --err-bg: #FEF2F2;
+    --err-border: #EF4444;
+    --err-text: #991B1B;
+    --warn-bg: #FFFBEB;
+    --warn-border: #F59E0B;
+    --font-size: 16px;
+  }
+  body.dark {
+    --bg: #111827;
+    --card: #1F2937;
+    --text: #F3F4F6;
+    --muted: #9CA3AF;
+    --border: #374151;
+    --badge-bg: #2D3748;
+    --ok-bg: #064E3B;
+    --ok-text: #A7F3D0;
+    --err-bg: #7F1D1D;
+    --err-text: #FECACA;
+    --warn-bg: #78350F;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--font-size);
+    line-height: 1.75;
+    padding-bottom: 80px;
+  }
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.12rem;
+    letter-spacing: 0.5px;
+  }
+  .brand .sub {
+    font-size: 0.8rem;
+    opacity: 0.9;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.16);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.32); }
+  .container {
+    max-width: 960px;
+    margin: 20px auto;
+    padding: 0 14px;
+  }
+  .intro-card, .result-card, .q-card, .group-banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .intro-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .meta-tag {
+    background: var(--badge-bg);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  body.dark .meta-tag { color: #93C5FD; }
+  .nav-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .nav-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .nav-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .nav-dot.flagged::after {
+    content: "★";
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    font-size: 11px;
+    color: #F59E0B;
+  }
+  .nav-dot.correct { background: #10B981; color: #fff; border-color: #10B981; }
+  .nav-dot.wrong { background: #EF4444; color: #fff; border-color: #EF4444; }
+  .group-banner {
+    border-left: 6px solid var(--accent);
+    background: var(--card);
+  }
+  .group-title {
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+  }
+  .passage-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 8px;
+    white-space: normal;
+  }
+  .passage-box table, .q-stem table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.92rem;
+  }
+  .passage-box th, .passage-box td, .q-stem th, .q-stem td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .passage-box th, .q-stem th {
+    background: var(--badge-bg);
+    font-weight: 700;
+  }
+  .svg-wrap {
+    margin: 12px 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 6px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .q-num-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: var(--primary);
+  }
+  body.dark .q-num-badge { color: #93C5FD; }
+  .q-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .q-tag {
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .flag-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+  .flag-btn.active {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: #B45309;
+    font-weight: 700;
+  }
+  .q-stem {
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .opt-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .opt-label:hover { border-color: var(--primary); background: var(--badge-bg); }
+  .opt-label input { margin-top: 5px; transform: scale(1.15); cursor: pointer; }
+  .opt-label.selected { border-color: var(--primary); background: var(--badge-bg); font-weight: 600; }
+  .opt-label.correct-opt { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); font-weight: 700; }
+  .opt-label.wrong-opt { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); font-weight: 700; }
+  .explanation {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 5px solid var(--primary);
+    background: var(--bg);
+    font-size: 0.94rem;
+  }
+  .explanation.show { display: block; }
+  .exp-status {
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .exp-status.ok { color: #059669; }
+  .exp-status.err { color: #DC2626; }
+  .submit-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    z-index: 95;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-secondary {
+    background: #10B981;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.dark .btn-outline { color: #93C5FD; border-color: #93C5FD; }
+  .result-card {
+    display: none;
+    border: 2px solid var(--primary);
+  }
+  .result-card.show { display: block; }
+  .score-hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  body.dark .stat-val { color: #93C5FD; }
+  .stat-lbl { font-size: 0.82rem; color: var(--muted); }
+  .gemini-export-box {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(16,185,129,0.08));
+    border: 1.5px solid #3B82F6;
+  }
+  .gemini-export-box h3 {
+    margin: 0 0 8px 0;
+    color: #1D4ED8;
+  }
+  body.dark .gemini-export-box h3 { color: #93C5FD; }
+  .export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .prompt-preview {
+    width: 100%;
+    min-height: 180px;
+    font-family: Consolas, "Noto Sans TC", monospace;
+    font-size: 0.85rem;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    resize: vertical;
+  }
+  .domain-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.92rem;
+  }
+  .domain-table th, .domain-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .domain-table th { background: var(--badge-bg); }
+  .toast {
+    position: fixed;
+    top: 75px;
+    right: 20px;
+    background: #111827;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 600px) {
+    header.topbar { padding: 10px 12px; }
+    .intro-card, .q-card, .group-banner, .result-card { padding: 15px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1 id="examTitle">20261225 國中教育會考模擬試題（國文科）</h1>
+    <div class="sub" id="examSubtitle">108 課綱素養導向 × 近五年會考趨勢 × 2026 時事整合</div>
+  </div>
+  <div class="controls">
+    <a href="index.html" class="ctrl-btn" style="text-decoration:none;">🏠 回題庫</a>
+    <span class="pill" id="timerDisplay">⏱ 40:00</span>
+    <span class="pill" id="progressDisplay">0 / 0</span>
+    <button class="ctrl-btn" onclick="changeFont(1)">A+</button>
+    <button class="ctrl-btn" onclick="changeFont(-1)">A-</button>
+    <button class="ctrl-btn" onclick="toggleDark()">🌓 深淺色</button>
+  </div>
+</header>
+
+<div class="toast" id="toast">已複製！</div>
+
+<main class="container">
+  <section class="intro-card">
+    <div style="font-weight:800;font-size:1.05rem;">📌 本週測驗說明與命題範圍</div>
+    <p id="examIntro" style="margin:6px 0 10px 0;"></p>
+    <div class="intro-meta" id="introMeta"></div>
+    <div style="margin-top:12px;font-size:0.86rem;color:var(--muted);">
+      💡 作答技巧：不確定的題目可按右上角「★ 標記待查」，交卷後可連同錯題一起「一鍵複製給 Gemini 家教」幫你把觀念徹底補齊！
+    </div>
+    <div class="nav-grid" id="navGrid"></div>
+  </section>
+
+  <section class="result-card" id="resultCard">
+    <h2 style="margin:0 0 8px 0;">📊 測驗結果與會考等級落點預估</h2>
+    <div class="score-hero" id="scoreHero"></div>
+    <div id="domainBreakdown"></div>
+
+    <div class="gemini-export-box">
+      <h3>🤖 一鍵複製錯題給 Gemini（專為「觀念除錯家教」Gem 打造）</h3>
+      <p style="margin:4px 0 8px 0;font-size:0.9rem;">
+        按下下方按鈕後，系統會自動把<strong>「蘇格拉底式觀念除錯家教提示詞 ＋ 你的錯題完整題幹、錯誤選項、正確答案與觀念盲點提示」</strong>複製到剪貼簿（完整支援 iPadOS Safari 與電腦）！直接貼給「觀念除錯家教」Gem 或一般 Gemini 對話框，就能逐題打通盲點！
+      </p>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.9rem;cursor:pointer;">
+        <input type="checkbox" id="includeFlagged" checked onchange="refreshExportPrompt()">
+        同時匯出「標記 ★ 待查但猜對」的題目（推薦勾選，避免考場運氣好卻觀念不穩）
+      </label>
+      <div class="export-actions">
+        <button type="button" class="btn-secondary" onclick="copyWrongPrompt()">📋 一鍵複製錯題給 Gemini</button>
+        <button type="button" class="btn-outline" onclick="downloadWrongPrompt()">💾 下載錯題 TXT 檔</button>
+        <button type="button" class="ctrl-btn" style="color:var(--text);border-color:var(--border);" onclick="toggleWrongOnly()">🔍 切換只看錯題／全部題目</button>
+      </div>
+      <textarea class="prompt-preview" id="promptPreview" readonly></textarea>
+    </div>
+  </section>
+
+  <div id="questionsRoot"></div>
+</main>
+
+<div class="submit-bar" id="submitBar">
+  <span id="bottomStatus" style="font-size:0.92rem;font-weight:600;">尚未作答</span>
+  <button class="btn-primary" id="submitBtn" onclick="submitExam()">✅ 交卷批改並分析錯題</button>
+  <button class="btn-outline" id="resetBtn" style="display:none;" onclick="resetExam()">🔄 重新作答</button>
+</div>
+
+<script>
+const EXAM = {"title": "20261225 國中教育會考模擬試題（國文科）", "subject": "國文", "date": "20261225", "suggested_minutes": 40, "intro": "本卷依據 111–115 年國中教育會考國文科命題架構設計（共 20 題：語文常識 4 題、現代文與古典詩詞單題 5 題、文言單題 4 題、跨文本／時事圖表／文言壓軸題組 7 題），深度融入 2026 年 12 月最新文化時事：《娛樂稅法》藝文免稅與文化幣常態化擴及 13–22 歲、出版界聯名拒無償 AI 語料抓取與文化部 AI 風險指引、「2026 屏日曬書祭」獨立書店串聯與青年小說家專題，全面訓練高階語意推論、古今跨文本比較與非連續圖表檢索力。", "groups": [{"id": "C_G1", "title": "題組一（第 14～16 題・古今跨文本論辯×2026 時事）：請閱讀甲、乙兩則文本，並回答問題", "content_html": "<p><strong>【甲文】</strong>（改寫自宋代出版史料與羅璧《識遺》記載）<br>兩宋之際，雕版印書大興，士人著述與坊間書肆競相刻版流傳。然刻一良書，須延請名手校勘、購置梨棗良木、僱工逐字雕鏤，耗資甚鉅而曠日持久。往往新書甫出，未及半載，他坊即徑取原版翻雕印行，俗稱「覆版」；其字畫訛舛者有之，刪節原序者亦有之，而價反廉於原刻，致原著與原刊書坊血本無歸。故宋代官府乃立「給榜禁止翻刻」之制，如眉山程舍人宅刊印王偁《東都事略》，特於目錄末鐫牌記曰：「已申上司，不許覆版。」蓋欲護著述之辛勞，使良書得以續刻而不絕也。</p><p style='font-size:0.86rem;color:#666;'>【注釋】① 梨棗：古人刻書多選用紋理細密的梨木與棗木作雕版。② 甫：剛剛、才。③ 訛舛（ㄜˊ ㄔㄨㄢˇ）：錯誤、差錯。④ 榜：官府張貼的告示禁令。⑤ 牌記：古代書籍卷首或卷末刊載刻書者、年份與版權聲明之木記。</p><hr style='border:none;border-top:1px dashed #ccc;margin:12px 0;'><p><strong>【乙文】</strong>（改寫自 2026 年 12 月出版界聯名建言暨文化部回應評論）<br>2026 年 12 月底，多位臺灣資深出版人針對「公部門徵求出版內容作為無償 AI 訓練語料」一事發表聯名建言，直言在生成式 AI 狂潮下，若將作者長年田野調查、編輯反覆查證與出版社投資承擔風險所累積的文本，視同免費公共財任由模型大量抓取學習，卻不建立授權與分潤機制，無異於變相掏空本土知識生產的根基。對此，文化部亦公開表態「文化資料不應免費使用於 AI 語料訓練」，並承諾將於 2027 年研擬出版與影視產業導入 AI 的風險管理指引。事實上，技術創新從不該建立在對原創勞動的掠奪之上；唯有讓創作者獲得合理保障與回饋，AI 時代的文化生態才不至於淪為無源之水。</p>"}, {"id": "C_G2", "title": "題組二（第 17～18 題・2026 年底藝文政策與書市市集）：請閱讀下方政策摘要、統計圖與活動表，並回答問題", "content_html": "<p>2026 年底立法院三讀通過《娛樂稅法》修正案，正式免徵電影、戲劇、音樂演奏與說書等藝文表演之娛樂稅；同時文化部「文化幣」政策常態化擴及 <strong>13 至 22 歲</strong>青少年（每人每年 1,200 點，1 點等值新臺幣 1 元），期盼打造十年期的藝文生活養成。下圖(一)為 2024–2026 年 13–22 歲族群文化幣主要消費類別佔比統計；表(一)則為 2026 年 12 月屏東「屏日曬書祭」部分聯合展區資訊：</p><div class='svg-wrap'><svg width='440' height='195' viewBox='0 0 440 195' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='440' height='195' fill='#ffffff'/><text x='15' y='20' font-size='11.5' font-weight='bold' fill='#1f2937'>圖(一) 2024–2026 年青少年文化幣各類消費金額佔比（%）</text><line x1='55' y1='155' x2='410' y2='155' stroke='#374151' stroke-width='1.4'/><line x1='55' y1='35' x2='55' y2='155' stroke='#374151' stroke-width='1.4'/><text x='24' y='44' font-size='10' fill='#6b7280'>60%</text><text x='24' y='80' font-size='10' fill='#6b7280'>40%</text><text x='24' y='118' font-size='10' fill='#6b7280'>20%</text><text x='30' y='156' font-size='10' fill='#6b7280'>0%</text><line x1='55' y1='115' x2='410' y2='115' stroke='#e5e7eb' stroke-dasharray='4,3'/><line x1='55' y1='75' x2='410' y2='75' stroke='#e5e7eb' stroke-dasharray='4,3'/><line x1='55' y1='39' x2='410' y2='39' stroke='#e5e7eb' stroke-dasharray='4,3'/><rect x='78' y='63' width='22' height='92' fill='#93c5fd'/><text x='80' y='58' font-size='9.5' fill='#1e3a8a'>46%</text><rect x='103' y='105' width='22' height='50' fill='#fca5a5'/><text x='105' y='100' font-size='9.5' fill='#991b1b'>25%</text><rect x='128' y='97' width='22' height='58' fill='#a7f3d0'/><text x='130' y='92' font-size='9.5' fill='#065f46'>29%</text><text x='98' y='170' font-size='10.5' font-weight='bold'>2024 年</text><rect x='198' y='67' width='22' height='88' fill='#60a5fa'/><text x='200' y='62' font-size='9.5' fill='#1e3a8a'>44%</text><rect x='223' y='93' width='22' height='62' fill='#f87171'/><text x='225' y='88' font-size='9.5' fill='#991b1b'>31%</text><rect x='248' y='105' width='22' height='50' fill='#34d399'/><text x='250' y='100' font-size='9.5' fill='#065f46'>25%</text><text x='218' y='170' font-size='10.5' font-weight='bold'>2025 年</text><rect x='318' y='71' width='22' height='84' fill='#2563eb'/><text x='320' y='66' font-size='9.5' fill='#1e3a8a'>42%</text><rect x='343' y='81' width='22' height='74' fill='#dc2626'/><text x='345' y='76' font-size='9.5' fill='#991b1b'>37%</text><rect x='368' y='113' width='22' height='42' fill='#059669'/><text x='370' y='108' font-size='9.5' fill='#065f46'>21%</text><text x='338' y='170' font-size='10.5' font-weight='bold'>2026 年</text><rect x='58' y='180' width='11' height='10' fill='#2563eb'/><text x='73' y='189' font-size='9.5' fill='#374151'>圖書與獨立書店</text><rect x='175' y='180' width='11' height='10' fill='#dc2626'/><text x='190' y='189' font-size='9.5' fill='#374151'>表演藝術與國片</text><rect x='295' y='180' width='11' height='10' fill='#059669'/><text x='310' y='189' font-size='9.5' fill='#374151'>文創市集與博物館</text></svg></div><table><caption>表(一) 2026「屏日曬書祭」獨立書店市集與優惠方案一覽表</caption><thead><tr><th>展區活動名稱</th><th>開放時間</th><th>文化幣回饋方案</th><th>年齡與入場備註</th></tr></thead><tbody><tr><td>① 22 間獨立書店聯合書攤</td><td>14:00 – 21:00</td><td>單筆消費滿 400 點加贈 200 點</td><td>免費自由入場；全齡皆可參觀</td></tr><tr><td>② 青壯小說家「香火與祈禱」夜談</td><td>18:30 – 20:00</td><td>不可使用文化幣折抵（免費講座）</td><td>限 15 歲以上線上登記前 60 名入場</td></tr><tr><td>③ 夜間露天國片放映會</td><td>19:30 – 21:30</td><td>免娛樂稅票價 150 元（可全額用文化幣折抵）</td><td>須年滿 13 歲方可領用文化幣折抵</td></tr><tr><td>④ 手作藍染書衣工作坊</td><td>15:00 – 17:00</td><td>材料費 300 元（可使用文化幣，無加贈優惠）</td><td>現場候補；12 歲以下須家長陪同</td></tr></tbody></table>"}, {"id": "C_G3", "title": "題組三（第 19～20 題・文言長篇壓軸）：請閱讀下列文言短文，並回答問題", "content_html": "<p>（改寫自《戰國策・齊策一》）<br>鄒忌修八尺有餘，而形貌昳麗。朝服衣冠，窺鏡，謂其妻曰：「我孰與城北徐公美？」其妻曰：「君美甚，徐公何能及君也！」城北徐公，齊國之美麗者也。忌不自信，而復問其妾曰：「吾孰與徐公美？」妾曰：「徐公何能及君也！」旦日，客從外來，與坐談，問之：「吾與徐公孰美？」客曰：「徐公不若君之美也。」明日，徐公來，孰視之，自以為不如；窺鏡而自視，又弗如遠甚。暮寢而思之，曰：「吾妻之美我者，私我也；妾之美我者，畏我也；客之美我者，欲有求於我也。」<br>於是入朝見威王，曰：「臣誠知不如徐公美。臣之妻私臣，臣之妾畏臣，臣之客欲有求於臣，皆以美於徐公。今齊地方千里，百二十城，宮婦左右莫不私王，朝廷之臣莫不畏王，四境之內莫不有求於王：由此觀之，王之蔽甚矣。」<br>王曰：「善。」乃下令：「群臣吏民，能面刺寡人之過者，受上賞；上書諫寡人者，受中賞；能謗譏於市朝，聞寡人之耳者，受下賞。」令初下，群臣進諫，門庭若市；數月之後，時時而間進；期年之後，雖欲言，無可進者。燕、趙、韓、魏聞之，皆朝於齊。此所謂戰勝於朝廷。</p><p style='font-size:0.86rem;color:#666;'>【注釋】① 昳（ㄧˋ）麗：光彩照人、俊美。② 孰視：仔細端詳。「孰」通「熟」。③ 私：偏愛。④ 面刺：當面指責。⑤ 謗譏於市朝：在公共場合批評過失。⑥ 期（ㄐㄧ）年：滿一年。</p>"}], "questions": [{"number": 1, "group_id": null, "domain": "語文常識", "concept_tag": "漢字六書造字原則與部首表意分析", "difficulty": "基礎", "current_event_ref": "", "stem": "漢字造字法則（六書）包含象形、指事、會意與形聲，其中「形聲字」由表示意義類別的「形符」與表示讀音的「聲符」組成。下列選項中哪一組漢字<strong>全部屬於「形聲字」</strong>？", "options": {"A": "江、河、湖、休", "B": "銅、鐵、聞、問", "C": "本、末、甘、刃", "D": "森、林、信、取"}, "answer": "B", "explanation": "(B) 全部都是形聲字：「銅」（金形同聲）、「鐵」（金形𢧤聲）、「聞」（耳形門聲）、「問」（口形門聲）。\n(A)「休」是人靠在樹旁休息，為「會意字」；(C)「本、末、甘、刃」全為「指事字」；(D)「森、林、信、取」皆為「會意字」（三木為森、二木為林、人言為信、手執耳為取）。", "trap_note": "特別小心「聞、問、悶」這三個字！外面的「門」或裡面的「門」是聲符，真正決定字義類別的形符分別是「耳（聽聞）」、「口（詢問）」、「心（煩悶）」，都是形聲字喔！"}, {"number": 2, "group_id": null, "domain": "語文常識", "concept_tag": "臺灣生活俗諺與歇後語語境運用", "difficulty": "中階", "current_event_ref": "", "stem": "臺灣日常語言中常運用生動的俗諺或歇後語來比喻處事道理。下列各句中畫線「　」處的俗諺或歇後語，何者<strong>最符合</strong>該句所要表達的情境？", "options": {"A": "這道數學證明題步驟繁複，急著趕時間反而容易算錯，真是「食緊弄破碗」。", "B": "他在這家老字號糕餅店當學徒三年，技術已相當純熟，可說是「啞巴吃黃連」。", "C": "校隊選手在決賽前受傷退賽，令教練大感意外，這簡直是「肉包子打狗」。", "D": "小凱面對老師的提問總是胸有成竹、對答如流，同學都笑他是「泥菩薩過江」。"}, "answer": "A", "explanation": "(A) 臺語俗諺「食緊弄破碗」（吃太快反而弄破碗）比喻「欲速則不達」，完全符合「急著趕時間反而容易算錯」的情境！\n(B)「啞巴吃黃連」指有苦說不出；(C)「肉包子打狗」指有去無回；(D)「泥菩薩過江」指自身難保，皆與句意完全不符。", "trap_note": "臺灣俗諺與歇後語判讀關鍵在於抓出「前段行為」與「後段結果」的邏輯對應，切勿看到字面熟就亂選！"}, {"number": 3, "group_id": null, "domain": "語文常識", "concept_tag": "修辭手法辨析（借代、映襯、轉化、設問）", "difficulty": "中階", "current_event_ref": "", "stem": "作家常利用「借代」修辭，不直接說出本名，而借用與該事物密切相關的特徵或名稱來代替。下列文句「　」中的詞語，何者使用了<strong>「借代」</strong>修辭？", "options": {"A": "微風「輕輕喚醒」沉睡了一整個冬天的嫩綠枝芽。", "B": "在這場激烈的羽球決賽裡，選手們個個揮汗如雨、毫不鬆懈。", "C": "歲月無聲地染白了雙親的「青絲」，卻始終沖不淡他們對子女的牽掛。", "D": "寧可勇敢嘗試後面對失敗，也不要站在原地羨慕別人的成功。"}, "answer": "C", "explanation": "(C) 用「青絲」代替黑髮（年輕時的烏黑頭髮），屬於典型「以特徵借代本體」的借代修辭！\n(A)「喚醒沉睡的枝芽」將植物擬人化，屬於「轉化（擬人）」；(B)「揮汗如雨」為「譬喻（明喻）＋誇飾」；(D) 兩種態度對比，屬於「映襯」。", "trap_note": "常見借代詞彙速記：青絲＝黑髮、白髮／潘鬢＝年老、布衣＝平民、干戈＝戰爭、桑梓＝故鄉、紅顏＝美女、桃李＝學生！"}, {"number": 4, "group_id": null, "domain": "應用文與語文常識", "concept_tag": "對聯平仄格律、對仗與張貼方位規範", "difficulty": "高階", "current_event_ref": "", "stem": "傳統對聯講求「上下聯字數相等、詞性相同、結構相似」，且依古禮格律「上聯最後一字須為仄聲（三、四聲或入聲），下聯最後一字須為平聲（一、二聲）」，張貼時面對大門則「上聯在右、下聯在左」。小安想在大門口張貼一副書香門第對聯，已知右邊（上聯）為「<strong>書山有路勤為徑</strong>」，請問左邊（下聯）應搭配下列哪一句最符合對聯規範？", "options": {"A": "學海無涯苦作舟", "B": "學海無涯志向高", "C": "智慧開門靠苦讀", "D": "萬卷詩書陪伴君"}, "answer": "A", "explanation": "依題幹與對聯規則檢查：\n1. 上聯「書山（偏正名詞）／有路（動賓）／勤為徑（主謂賓）」末字「徑（ㄐㄧㄥˋ，四聲仄聲）」。\n2. 必須選「詞性結構完全對稱」且「末字為平聲（一、二聲）」之下聯：\n• (A)「學海（偏正名詞）對書山」、「無涯（動賓）對有路」、「苦作舟對勤為徑」，末字「舟（ㄓㄡ，一聲平聲）」，結構與平仄天衣無縫！\n• (B)「志向高」結構不對仗（偏正＋形謂 vs 主＋動＋賓）；(C) 末字「讀（ㄉㄨˊ雖平聲，但前段結構完全未對仗）」；(D) 結構與語意未對仗。", "trap_note": "選對聯記住兩道濾網：① 先看最後一字「上仄（3/4聲）下平（1/2聲）」；② 再逐詞核對詞性與詞組結構是否一一對齊！"}, {"number": 5, "group_id": null, "domain": "現代文閱讀", "concept_tag": "非連續文本條件篩選（2026 時事）", "difficulty": "基礎", "current_event_ref": "2026 文化幣擴及 13–22 歲暨娛樂稅法免稅", "stem": "2026 年底《娛樂稅法》修正三讀通過免除多項藝文表演娛樂稅，文化部亦將「文化幣」常態化發放給 13 至 22 歲青年。某藝文中心整理 2027 年元旦優惠適用規範如下表。請問下列哪一位民眾的做法<strong>完全符合</strong>兩項優惠條件？<br><table><thead><tr><th>適用對象</th><th>條件一：免徵娛樂稅項目</th><th>條件二：文化幣全額折抵限制</th></tr></thead><tbody><tr><td>一般民眾</td><td>電影、戲劇、音樂演奏、說書、技藝表演、競技比賽（不含純遊樂設施與夜店消費）</td><td>限民國 94 年 1 月 1 日至 103 年 1 月 1 日出生者（13–22 歲）領取；可用於實體書店、國片、表演藝術及合法藝文展演（不得用於餐飲、遊戲點數或補習班教材）</td></tr></tbody></table>", "options": {"A": "15 歲的國三生小哲用文化幣購買臺灣當代小說集，並順便在同一家書店附設咖啡廳用文化幣結帳買蛋糕。", "B": "14 歲的國二生小芸到電影院觀看臺灣原創紀錄片（國片），門票全額以文化幣折抵且免徵娛樂稅。", "C": "26 歲的上班族小宇用手機領取文化幣，去音樂廳聽免徵娛樂稅的交響樂演奏會。", "D": "13 歲的國一生阿凱到大型主題樂園搭乘雲霄飛車，要求業者依照《娛樂稅法》新制免徵娛樂稅。"}, "answer": "B", "explanation": "(B) 14 歲符合 13–22 歲文化幣領取資格，國片屬於「免徵娛樂稅項目（電影）」且為「文化幣可用範圍（國片）」，兩項條件皆完全符合！\n(A) 文化幣「不得用於餐飲」；(C) 26 歲超過 13–22 歲上限，不能領取文化幣；(D) 主題樂園遊樂設施「不含」在本次《娛樂稅法》免稅藝文項目中。", "trap_note": "非連續文本表格題最常在「除外條款（不含……、不得用於……）」設下陷阱，答題時請拿筆把括號內的限制條件圈起來逐一核對！"}, {"number": 6, "group_id": null, "domain": "現代文閱讀", "concept_tag": "指出作者觀點（魔王題型・2026 時事）", "difficulty": "高階", "current_event_ref": "2026 屏日曬書祭與獨立書店走讀", "stem": "閱讀下文，判斷作者最主要想傳達的核心觀點為何？<br><div class='passage-box'>2026 年歲末，一場名為「屏日曬書祭」的市集串聯了全臺二十二間獨立書店，走進屏東萬金社區的巷弄之間。有人疑惑：在網路書店點一下指尖就能隔日送達的時代，何必大費周章把沉重的紙本書搬到南國冬陽下擺攤？然而，當地方阿嬤拿著菜籃經過書攤駐足翻閱繪本、當高中生在夜風裡與青年小說家面對面爭辯結局，書籍便不再只是被快遞箱封存的商品，而是點亮社區對話的火種。獨立書店真正的價值，從來不在與電商競逐價格或物流速度，而在於它替一座城鎮留住一處可以「偶遇靈感、彼此照見」的公共客廳。</div>", "options": {"A": "網路書店的物流成本過高，未來終將被南臺灣各地的戶外實體書攤全面取代。", "B": "「屏日曬書祭」的成功證明只要選擇在溫暖的冬天舉辦活動，任何紙本書都能大賣。", "C": "獨立書店的不可替代性在於創造人與人、人與地方對話相遇的公共文化空間，而非比拚買書效率。", "D": "青年小說家必須停止在網路平台發表作品，改以擺攤方式才能寫出貼近土地的故事。"}, "answer": "C", "explanation": "文章先提出對實體擺攤的疑問，再以「然而」轉折帶出核心論點，並在末句點明主旨：「獨立書店真正的價值，從來不在與電商競逐價格或物流速度，而在於它替一座城鎮留住一處可以偶遇靈感、彼此照見的公共客廳」，故選 (C)。(A)(B)(D) 皆屬於無中生有或過度推論。", "trap_note": "抓作者核心觀點的「雙錨點法」：① 找「然而、其實、真正……在於」等轉折後面的判斷句；② 淘汰包含「全面取代、任何、必須停止」等絕對化字眼的誘答選項！"}, {"number": 7, "group_id": null, "domain": "現代文閱讀", "concept_tag": "分析寫作手法與象徵意涵（魔王題型）", "difficulty": "高階", "current_event_ref": "", "stem": "閱讀下列散文片段，關於這段文字的寫作手法，下列分析何者<strong>最正確</strong>？<br><div class='passage-box'>老戲院拆遷那天，怪手還沒開進巷口，父親卻早早站在售票亭前。那塊紅底白字、漆面龜裂的木製票價牌，還寫著「全票三十元」。父親伸手輕撫木牌邊緣，像是怕驚醒一個睡了半世紀的夢。當年他在這座昏暗卻流光溢彩的廳堂裡，第一次牽起母親的手；如今銀幕早已被大樓玻璃帷幕取代，映出的不再是黑白膠捲的悲歡，而是行色匆匆的上班族倒影。父親什麼也沒說，只把那枚早已褪色的舊票根收進襯衫左胸口袋，轉身走入夕陽拉長的影子裡。</div>", "options": {"A": "大量使用誇飾與排比句型，猛烈抨擊都市更新對歷史建築造成的破壞。", "B": "運用「紅底木牌與大樓玻璃帷幕」的今昔對比，並藉由「舊票根」象徵父親對青春與親情的珍藏。", "C": "通篇採用第一人稱「我」的內心獨白，詳細描寫父親當年看電影的劇情內容。", "D": "透過擬物手法將父親比喻成一台老舊怪手，暗示他已無法適應現代都市生活。"}, "answer": "B", "explanation": "文中以老戲院「木製票價牌、黑白膠捲」對比新大樓「玻璃帷幕、上班族倒影」，呈現今昔變遷（映襯對比）；並將「舊票根收進左胸口袋」作為具象物品，象徵父親內心對過往情誼與記憶的深切珍藏（寓情於物），選 (B)。(A) 文風含蓄內斂，並無猛烈抨擊或排比；(C) 採第三人稱旁觀視角，且未描寫電影劇情；(D) 並無將父親比喻成怪手。", "trap_note": "散文分析手法「看現場不腦補」：確認敘事視角（第一 vs 第三人稱）、情緒基調（含蓄懷舊 vs 激烈批判），就能秒刪扭曲文本情感的選項！"}, {"number": 8, "group_id": null, "domain": "現代文閱讀", "concept_tag": "科普短文邏輯推理與語句重組", "difficulty": "中階", "current_event_ref": "", "stem": "下列是一段關於「手寫筆記與大腦記憶」的科普短文，請依文意脈絡選出排列順序<strong>最恰當</strong>的一組：<br>「許多人以為用電腦打字做筆記既快速又整齊，學習效果一定比較好，＿＿＿<br>甲、因為當我們用筆在紙上書寫時，手指精細動作會啟動大腦多個感覺與運動區域，協助神經連結同步編碼。<br>乙、相反地，鍵盤打字往往讓人陷入「逐字聽寫」的機械動作，來不及篩選與重組重點。<br>丙、研究卻發現，適度放慢速度的手寫筆記，反而能讓概念留存得更長久。<br>丁、因此，下回複習重點時，不妨試著用自己的話寫下關鍵字，讓大腦真正參與思考。」", "options": {"A": "丙 → 甲 → 乙 → 丁", "B": "甲 → 乙 → 丙 → 丁", "C": "丙 → 乙 → 甲 → 丁", "D": "乙 → 丙 → 甲 → 丁"}, "answer": "A", "explanation": "開頭「許多人以為用電腦打字……學習效果一定比較好」緊接轉折句 **丙**（「研究『卻』發現……手寫筆記反而……」）最自然；接著以 **甲**（「『因為』當我們用筆……」）解釋手寫為何有效；再以 **乙**（「『相反地』，鍵盤打字往往……」）對比打字缺點；最後以 **丁**（「『因此』……不妨試著用自己的話寫下關鍵字」）收束建議！順序為「丙 → 甲 → 乙 → 丁」，選 (A)。", "trap_note": "語句重組最快解法：緊抓「連接詞（卻 → 因為 → 相反地 → 因此）」！開頭「以為……一定」後面接「卻發現」，邏輯直接鎖定！"}, {"number": 9, "group_id": null, "domain": "古典詩詞", "concept_tag": "唐代絕句意象、視角移動與情志賞析", "difficulty": "中階", "current_event_ref": "", "stem": "閱讀柳宗元〈江雪〉：「千山鳥飛絕，萬徑人蹤滅。孤舟簑笠翁，獨釣寒江雪。」關於這首五言絕句的寫作特色與意境賞析，下列敘述何者<strong>最恰當</strong>？", "options": {"A": "一、二句從微觀特寫切入，描寫漁翁釣魚時魚兒紛紛躍出水面的熱鬧景象。", "B": "「絕」與「滅」兩字營造出極度寂靜、生機隱匿的蒼茫空間，反襯出後兩句漁翁的孤高身影。", "C": "詩中漁翁穿著簑衣戴著斗笠在寒江垂釣，顯示當時江面正值春季豪雨暴漲、魚群豐收。", "D": "全詩前兩句寫夜晚夢境，後兩句回到白天現實生活，表達作者對仕途升遷的狂喜。"}, "answer": "B", "explanation": "〈江雪〉前兩句「千山」「萬徑」是大範圍遠景全景，以「鳥飛絕」「人蹤滅」極言天地一片死寂空曠；後兩句鏡頭拉近聚焦於「孤舟」「獨釣」的簑笠翁，藉極寒孤絕的環境襯托作者不肯隨波逐流、孤高傲岸的心志，選 (B)。(A) 應是由遠景宏觀縮放至特寫，且無熱鬧景象；(C) 季節為寒冬下雪；(D) 無夢境與狂喜之意。", "trap_note": "賞析古典詩詞必看「空間鏡頭移動（遠景千山萬徑 → 近景孤舟老翁）」與「冷暖動靜反襯」，切莫忽略詩人被貶永州時的生命處境！"}, {"number": 10, "group_id": null, "domain": "文言文閱讀", "concept_tag": "文言實詞「一詞多義」語境辨析", "difficulty": "中階", "current_event_ref": "", "stem": "文言文中同一個字詞在不同語境常有截然不同的意義。下列各組「　」中的文言字詞，何者前後意義<strong>最為相近</strong>？", "options": {"A": "千山鳥飛「絕」 ／ 韋編三「絕」", "B": "自以為不「如」 ／ 遂「如」其言往求之", "C": "臣「誠」知不如徐公美 ／ 此「誠」危急存亡之秋也", "D": "欲「窮」其林 ／ 人「窮」志不窮"}, "answer": "C", "explanation": "(C) 兩個「誠」字都是副詞「確實、的確、實在」（「臣誠知」＝我確實知道；「此誠危急」＝這確實是危急），意義相同！\n(A) 鳥飛「絕」（絕跡、消失）vs 韋編三「絕」（斷裂）；(B) 不「如」（比得上）vs 「如」其言（依照、遵照）；(D) 欲「窮」其林（窮盡、走到盡頭）vs 人「窮」志不窮（處境困頓／貧困）。", "trap_note": "「誠」作副詞常解為「確實、的確」（如誠如君言），作名詞才解為「誠實、真誠」；「絕」在「絕跡／斷絕／極致／橫渡」間也極易混淆！"}, {"number": 11, "group_id": null, "domain": "文言文閱讀", "concept_tag": "文言寓言因果推論與心理省思", "difficulty": "中階", "current_event_ref": "", "stem": "閱讀下列文言短文，這則故事最主要在提醒世人何種道理？（改寫自《列子・說符》）<br><div class='passage-box'>人有亡鈇者，意其鄰之子。視其行步，竊鈇也；顏色，竊鈇也；言語，竊鈇也；動作態度，無為而不竊鈇也。俄而抇其谷而得其鈇，他日復見其鄰人之子，動作態度，無似竊鈇者。</div><p style='font-size:0.86rem;color:#666;'>【注釋】① 鈇（ㄈㄨ）：斧頭。② 意：懷疑、猜疑。③ 俄而：不久。④ 抇（ㄏㄨˊ）其谷：挖掘山谷土石（此指翻找自己的柴堆土坑）。</p>", "options": {"A": "主觀成見先入為主時，往往會扭曲我們對客觀事實與他人行為的判斷。", "B": "鄰居之間容易發生財物糾紛，貴重物品應隨時鎖在山谷裡以免遺失。", "C": "只要仔細觀察一個人的走路姿勢與說話語氣，就能百分之百斷定他是否說謊。", "D": "遺失物品後只要先懷疑身邊的人，通常就能在短時間內順利找回失物。"}, "answer": "A", "explanation": "「疑鄰盜斧」中，鄰居少年的舉止從頭到尾都沒有改變，改變的只是失主內心的猜疑：還沒找到斧頭前看對方一舉一動都像小偷；自己挖到斧頭後再看對方，便完全不像小偷了。這生動說明「主觀成見（偏見）會左右人對客觀事物的認知」，選 (A)。", "trap_note": "看寓言抓「對比變化點」：鄰居少年沒變，變的是主人的「懷疑 vs 釋懷」，立刻就能看穿這是在諷刺「主觀偏見」！ "}, {"number": 12, "group_id": null, "domain": "文言文閱讀", "concept_tag": "文言對話邏輯與類比說理", "difficulty": "中階", "current_event_ref": "", "stem": "閱讀下列歷史故事，關於晏子回應楚王的用意，下列解讀何者<strong>最正確</strong>？（改寫自《晏子春秋》）<br><div class='passage-box'>晏子將使楚。楚王聞之，謂左右曰：「晏嬰，齊之習辭者也，今方來，吾欲辱之，何以也？」左右對曰：「為其來也，臣請縛一人，過王而行。王曰：『何為者也？』對曰：『齊人也。』王曰：『何坐？』曰：『坐盜。』」……晏子至，楚王賜晏子酒。酒酣，吏二縛一人詣王。王曰：「縛者曷為者也？」對曰：「齊人也，坐盜。」王視晏子曰：「齊人固善盜乎？」晏子避席對曰：「嬰聞之，橘生淮南則為橘，生於淮北則為枳，葉徒相似，其實味不同。所以然者何？水土異也。今民生長於齊不盜，入楚則盜，得無楚之水土使民善盜耶？」王笑曰：「聖人非所與熙也，寡人反取病焉。」</div><p style='font-size:0.86rem;color:#666;'>【注釋】① 習辭：善於辭令、能言善道。② 坐：犯罪、因……罪名。③ 曷：什麼。④ 避席：離座起立，表示鄭重。⑤ 熙：戲弄。⑥ 取病：自討沒趣、自取其辱。</p>", "options": {"A": "晏子承認齊國百姓天性喜歡偷竊，請求楚王協助改造齊國的水土與農作。", "B": "晏子以「橘逾淮為枳」作類比，巧妙反擊是楚國的社會環境才使人變壞，藉此維護國家尊嚴。", "C": "晏子向楚王詳細介紹齊國農業種植橘子與枳實的高超技術，藉機促成兩國通商。", "D": "楚王因為被晏子稱讚為「聖人」而感到非常高興，決定將該名齊國囚犯無罪釋放。"}, "answer": "B", "explanation": "楚王刻意安排「齊人坐盜」想羞辱齊國人品德低落；晏子先順著「齊人在齊不盜、入楚則盜」的事實，再以「橘生淮南為橘、生於淮北為枳（水土環境使然）」做類比反問：「難道不是楚國的水土風氣使人變盜嗎？」不卑不亢反將楚王一軍，維護齊國尊嚴，選 (B)。", "trap_note": "讀文言外交辭令題時，留意反問句「得無……耶？」（難道不是……嗎？），這裡的說話重點不在植物學，而在反諷楚王「自取其辱」！ "}, {"number": 13, "group_id": null, "domain": "文言文閱讀", "concept_tag": "文言特殊句式（倒裝賓語前置與判斷句）", "difficulty": "高階", "current_event_ref": "", "stem": "文言文中常有「賓語前置」的倒裝句型，例如「何陋之有」其實是「有何陋（有什麼簡陋的）」的倒裝，藉「之」字把賓語提前以加強語氣。下列文言句子中，何者也屬於相同的<strong>「賓語前置」</strong>句型？", "options": {"A": "蓮，花之君子者也。", "B": "馬之千里者，一食或盡粟一石。", "C": "宋何罪之有？", "D": "舌一吐而二蟲盡為所吞。"}, "answer": "C", "explanation": "(C) 「宋何罪之有？」出自《墨子・公輸》，正常語序為「宋有何罪？」（宋國有什麼罪呢？），藉助詞「之」將疑問賓語「何罪」提前至動詞「有」之前，與「何陋之有」完全同一結構！\n(A)「……者也」為判斷句；(B)「馬之千里者」為定語後置（能日行千里的馬）；(D)「為所吞」為被動句（被癩蝦蟆吞掉）。", "trap_note": "判斷文言賓語前置的黃金公式：「（疑問詞＋名詞）＋之＋動詞」或「唯＋名詞＋是＋動詞」（如：唯利是圖、唯命是從）！"}, {"number": 14, "group_id": "C_G1", "title": null, "domain": "跨文本題組", "concept_tag": "古今跨文本核心主張比較（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 出版界聯名拒無償 AI 語料抓取", "stem": "比對【題組一】宋代出版業的「覆版」禁令與 2026 年臺灣出版界針對「AI 訓練語料」的建言，兩者在面對知識傳播與技術革新時，最重視哪一項共同立場？", "options": {"A": "無論雕版印刷或 AI 技術，只要能降低消費者買書價格，就應該完全開放無償翻印與抓取。", "B": "所有書籍一旦進入流通市場，原創者與出版者便自動喪失對作品的權利與監督資格。", "C": "知識與文化創作背負龐大心血與風險成本，若缺乏合理的規範與權益保障，將傷害文化產業的永續根基。", "D": "古代官府的榜示禁令比現代法律更有效率，現代社會應全面廢除 AI 模型並回歸木刻雕版。"}, "answer": "C", "explanation": "甲文說明宋代坊間「覆版」讓原刊書坊血本無歸，故須立禁令「護著述之辛勞，使良書得以續刻而不絕」；乙文則指出無償抓取出版品訓練 AI 將「掏空本土知識生產的根基」，須建立授權回饋與風險指引，讓創作者獲得保障，文化才不會淪為無源之水。兩者共同強調「保障原創勞動與合理機制，才能維繫文化永續」，選 (C)。", "trap_note": "跨文本比較題要找「古今共同邏輯」：甲文保護「著述辛勞與續刻」，乙文保護「原創勞動與文化根基」，切勿選反對所有技術的極端選項 (D)！"}, {"number": 15, "group_id": "C_G1", "title": null, "domain": "跨文本題組", "concept_tag": "文言文細節與古代版權保護推論", "difficulty": "基礎", "current_event_ref": "", "stem": "依據【題組一】甲文對宋代「覆版」現象的描述，下列敘述何者<strong>最不正確</strong>？", "options": {"A": "原刻書坊因為必須聘人校勘、購買梨棗木料並僱工雕刻，投入的時間與金錢成本極高。", "B": "坊間盜刻的「覆版」書籍常出現字跡錯漏或刪減原序的情況，對內容品質造成損害。", "C": "因為「覆版」的售價往往比原刻本更昂貴，導致一般讀書人紛紛抗議買不起書。", "D": "宋代「已申上司，不許覆版」的牌記，可視為中國歷史上早期的版權保護聲明雛形。"}, "answer": "C", "explanation": "甲文清楚寫道：「而價反廉於原刻，致原著與原刊書坊血本無歸」，可知盜刻覆版的售價反而比原刻本「更低廉（廉）」，正因不用負擔校勘與研發成本才能低價搶市，故 (C) 說「更昂貴」與原文完全相反！", "trap_note": "閱讀文言文看到「廉」字別誤會成「清廉」，在價格語境中「價廉」就是「價錢便宜」！且題幹問「最不正確」，作答前務必再次確認！"}, {"number": 16, "group_id": "C_G1", "title": null, "domain": "跨文本題組", "concept_tag": "論點遷移與現實情境判斷（2026 時事）", "difficulty": "高階", "current_event_ref": "2026 文化部 AI 風險管理指引", "stem": "若一位軟體工程師與出版社均認同【題組一】乙文的立場，下列哪一項做法<strong>最符合</strong>乙文所倡議的「科技創新與原創保障共存」原則？", "options": {"A": "開發團隊未經通知，直接將國內出版社十年來的精選雜誌全數掃描進商業 AI 模型販售解答。", "B": "公部門強制要求所有臺灣作家必須把未出版的手稿無償上傳至訓練資料庫，才准申請出版補助。", "C": "文化部禁止全國各大圖書館購買任何數位電子書，只允許閱讀 1950 年以前的紙本舊書。", "D": "科技團隊與出版業者簽訂正式授權合約、標註資料來源並依使用量建立合理分潤回饋機制。"}, "answer": "D", "explanation": "乙文強調「技術創新從不該建立在對原創勞動的掠奪之上」，同時呼籲「建立授權與分潤機制，讓創作者獲得合理保障與回饋」，(D) 簽訂授權合約與合理分潤正是最符合的實踐方案。(A)(B) 屬於無償掠奪，(C) 屬於因噎廢食。", "trap_note": "面對科技與倫理兩難題時，會考正解通常是「兼顧技術發展與權利規範的平衡方案」，極少站在「完全封殺科技」或「完全無視版權」任一端！"}, {"number": 17, "group_id": "C_G2", "title": null, "domain": "圖表閱讀題組", "concept_tag": "非連續文本長條圖數據判讀（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 文化幣消費趨勢分析", "stem": "根據【題組二】圖(一) 2024 至 2026 年青少年文化幣各類消費金額佔比統計，下列哪一項推論<strong>完全正確</strong>？", "options": {"A": "「圖書與獨立書店」的消費佔比連續三年皆穩居各類別第一名，但其佔比逐年微幅下降。", "B": "「表演藝術與國片」的消費佔比在 2025 年出現下滑，直到 2026 年才重新回到 25%。", "C": "「文創市集與博物館」的消費佔比從 2024 年的 29% 一路攀升至 2026 年的 37%。", "D": "由圖表百分比可知，2026 年全國青少年買書的總花費金額必定比 2024 年少了一半。"}, "answer": "A", "explanation": "逐項核對圖(一)長條數據：\n• 「圖書與獨立書店」（藍色）：2024 年 46% → 2025 年 44% → 2026 年 42%，連續三年皆是三類中最高（第一名），且佔比確實呈現逐年微幅下降趨勢，選 (A)！\n• (B)「表演藝術與國片」（紅色）是逐年上升（25% → 31% → 37%）；(C)「文創市集與博物館」（綠色）是逐年下降（29% → 25% → 21%）；(D) 佔比（百分比）從 46% 降至 42% 不能推論總金額少一半，況且 2026 年適用年齡層擴大、總人數增加，總金額反而可能上升！", "trap_note": "圖表大魔王陷阱：「佔比（%）下降 ≠ 總金額減少」！當適用母體人數（13–22 歲擴大發放）增加時，就算佔比降 4%，總消費金額仍可能成長！"}, {"number": 18, "group_id": "C_G2", "title": null, "domain": "圖表閱讀題組", "concept_tag": "多條件活動資訊篩選與情境應用（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 屏日曬書祭", "stem": "今年 <strong>15 歲</strong>、剛領到 <strong>1,200 點文化幣</strong>的國三生小晴，打算在週六下午 <strong>16:30</strong> 抵達「屏日曬書祭」，且希望在 <strong>21:00 前離開</strong>，期間同時完成「買書獲得加贈回饋」與「參與至少一項免費講座或電影活動」。依據【題組二】表(一)，下列哪一項行程規劃對小晴<strong>完全可行</strong>？", "options": {"A": "16:30 先參加「手作藍染書衣工作坊」折抵 300 點，再於 19:30 看完整場「夜間露天國片放映會」。", "B": "17:00 先到「22 間獨立書店聯合書攤」消費滿 400 點獲得加贈 200 點，再提前線上登記參加 18:30–20:00 的「青壯小說家夜談」。", "C": "18:30 先聽完「青壯小說家夜談」，再於 20:00 趕赴「夜間露天國片放映會」並於 21:00 前看完離場。", "D": "16:30 到獨立書店書攤消費 200 點，即可免費獲贈 200 點回饋與免費電影兌換券一張。"}, "answer": "B", "explanation": "逐一檢核時間與資格限制：\n• (B) 17:00 在書店書攤（14:00–21:00）消費滿 400 點 → 獲加贈 200 點；15 歲符合「青壯小說家夜談（18:30–20:00、免費、限 15 歲以上線上登記）」資格，且 20:00 結束符合「21:00 前離開」，完全可行！\n• (A) 16:30 到場但「藍染工作坊」15:00 已開始快結束，且國片放映 21:30 才結束（無法 21:00 前離場），且沒買書獲回饋；(C) 沒買書且國片 21:30 才散場；(D) 書攤須消費「滿 400 點」才加贈 200 點，且無贈送電影券。", "trap_note": "行程規劃題請抓出「四把尺」：① 到場與離場時間；② 年齡門檻（13 歲 vs 15 歲）；③ 最低消費門檻；④ 免費 vs 付費限制！"}, {"number": 19, "group_id": "C_G3", "title": null, "domain": "文言文題組", "concept_tag": "文言文文意推論與類比關係對應", "difficulty": "中階", "current_event_ref": "", "stem": "根據【題組三】，鄒忌為何認為妻、妾、客三人都誇獎自己比徐公美，但事實卻「弗如遠甚」？下列對於三人動機與齊王處境的對應，何者<strong>完全正確</strong>？", "options": {"A": "妻之「私我」→ 對應朝廷之臣；妾之「畏我」→ 對應四境之內；客之「有求於我」→ 對應宮婦左右。", "B": "妻之「私我」→ 對應宮婦左右；妾之「畏我」→ 對應朝廷之臣；客之「有求於我」→ 對應四境之內。", "C": "鄒忌認為妻子與徐公串通好故意嘲笑他，所以才入朝向齊威王告狀。", "D": "鄒忌發現自己長得比徐公還要俊美得多，只是不滿客人說話不夠誠懇。"}, "answer": "B", "explanation": "對應原文：鄒忌自省「吾妻之美我者，私我也；妾之美我者，畏我也；客之美我者，欲有求於我也」，進而對比齊威王：「宮婦左右莫不私王（對應妻），朝廷之臣莫不畏王（對應妾），四境之內莫不有求於王（對應客）」，因此齊威王所受的蒙蔽更深！選 (B)。", "trap_note": "讀古文類比結構時，把兩組人物「一對一」連線寫在草稿紙上（妻↔宮婦、妾↔朝臣、客↔百姓），答案直接一目了然！"}, {"number": 20, "group_id": "C_G3", "title": null, "domain": "文言文題組", "concept_tag": "人物勸諫藝術與深層主旨理解（壓軸魔王題型）", "difficulty": "高階", "current_event_ref": "", "stem": "關於【題組三】中鄒忌的勸諫策略與文章末句「此所謂戰勝於朝廷」的深層含義，下列分析何者<strong>最精準</strong>？", "options": {"A": "鄒忌採「現身說法、以小喻大」的設喻方式，讓齊威王自己悟出執政易受蒙蔽之理，並藉由廣開言路修明內政而令鄰國敬畏朝見。", "B": "「戰勝於朝廷」是指齊威王在大殿上派兵埋伏，順利將燕、趙、韓、魏四國使者全部俘虜。", "C": "「期年之後，雖欲言，無可進者」表示齊威王一年後又變得暴虐多疑，百姓嚇得再也不敢說話。", "D": "這篇文章主要在教導大家如何提升外貌穿搭技巧，才能在朝廷辯論中取得勝利。"}, "answer": "A", "explanation": "鄒忌不直接指責國君昏庸，而是從日常照鏡比美的家常小事切入，讓齊威王自行體悟「受蒙蔽」的危機（以小喻大、諷諫藝術）；齊威王聞善納諫，一年後齊國政治清明到「雖欲言，無可進者（幾乎沒有過失可以指正了）」，不必動干戈就讓四鄰諸侯主動來朝，這正是「戰勝於朝廷（靠修明內政勝過他國）」的真諦，選 (A)。", "trap_note": "魔王誘答就是 (C)！許多學生把「無可進者」誤以為是「不敢講話」，其實前文「門庭若市 → 時時而間進 → 無可進者」顯示齊王不斷改過，最後已無過失可諫，是政通人和的最高境界！"}]};
+const GRADE_THRESHOLDS = [[0.95, "A++", "精熟（頂標）"], [0.9, "A+", "精熟（前標）"], [0.84, "A", "精熟"], [0.75, "B++", "基礎（中上）"], [0.62, "B+", "基礎（中段）"], [0.42, "B", "基礎"], [0.0, "C", "待加強"]];
+
+const state = {
+  answers: {},
+  flagged: {},
+  submitted: false,
+  wrongOnly: false,
+  fontSize: 16,
+  remainingSec: (EXAM.suggested_minutes || 40) * 60,
+  timerId: null
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function changeFont(delta) {
+  state.fontSize = Math.max(13, Math.min(22, state.fontSize + delta));
+  document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+function startTimer() {
+  if (state.timerId) clearInterval(state.timerId);
+  state.timerId = setInterval(() => {
+    if (state.submitted) return;
+    if (state.remainingSec > 0) state.remainingSec--;
+    const m = Math.floor(state.remainingSec / 60);
+    const s = state.remainingSec % 60;
+    document.getElementById("timerDisplay").textContent =
+      `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }, 1000);
+}
+
+function stripHtml(htmlStr) {
+  const div = document.createElement("div");
+  div.innerHTML = htmlStr || "";
+  return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
+}
+
+function renderExam() {
+  document.getElementById("examIntro").textContent = EXAM.intro || "";
+  const meta = document.getElementById("introMeta");
+  meta.innerHTML = `
+    <span class="meta-tag">📅 日期：${EXAM.date}</span>
+    <span class="meta-tag">📚 科目：${EXAM.subject}科</span>
+    <span class="meta-tag">📝 總題數：${EXAM.questions.length} 題</span>
+    <span class="meta-tag">⏱ 建議時間：${EXAM.suggested_minutes || 40} 分鐘</span>
+    <span class="meta-tag">📰 本週時事融合題：${EXAM.questions.filter(q => q.current_event_ref).length} 題</span>
+  `;
+
+  const navGrid = document.getElementById("navGrid");
+  navGrid.innerHTML = "";
+  EXAM.questions.forEach(q => {
+    const btn = document.createElement("button");
+    btn.className = "nav-dot";
+    btn.id = `nav-${q.number}`;
+    btn.textContent = q.number;
+    btn.onclick = () => document.getElementById(`qcard-${q.number}`).scrollIntoView({behavior:"smooth", block:"center"});
+    navGrid.appendChild(btn);
+  });
+
+  const root = document.getElementById("questionsRoot");
+  root.innerHTML = "";
+
+  const renderedGroups = new Set();
+  const groupMap = {};
+  (EXAM.groups || []).forEach(g => groupMap[g.id] = g);
+
+  EXAM.questions.forEach(q => {
+    if (q.group_id && !renderedGroups.has(q.group_id) && groupMap[q.group_id]) {
+      renderedGroups.add(q.group_id);
+      const g = groupMap[q.group_id];
+      const gDiv = document.createElement("section");
+      gDiv.className = "group-banner";
+      gDiv.id = `group-${g.id}`;
+      gDiv.innerHTML = `
+        <div class="group-title">📖 ${g.title}</div>
+        <div class="passage-box">${g.content_html}</div>
+      `;
+      root.appendChild(gDiv);
+    }
+
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.id = `qcard-${q.number}`;
+    const eventBadge = q.current_event_ref ? `<span class="q-tag">📰 時事：${q.current_event_ref}</span>` : "";
+    const diffBadge = q.difficulty ? `<span class="q-tag">難度：${q.difficulty}</span>` : "";
+
+    let optsHtml = "";
+    ["A", "B", "C", "D"].forEach(letter => {
+      optsHtml += `
+        <label class="opt-label" id="opt-${q.number}-${letter}">
+          <input type="radio" name="q_${q.number}" value="${letter}" onchange="selectAnswer(${q.number}, '${letter}')">
+          <span><strong>(${letter})</strong> ${q.options[letter]}</span>
+        </label>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-num-badge">
+          <span>第 ${q.number} 題</span>
+          <div class="q-tags">
+            <span class="q-tag">${q.domain}</span>
+            <span class="q-tag">${q.concept_tag}</span>
+            ${diffBadge}
+            ${eventBadge}
+          </div>
+        </div>
+        <button class="flag-btn" id="flag-${q.number}" onclick="toggleFlag(${q.number})">☆ 標記待查</button>
+      </div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explanation" id="exp-${q.number}"></div>
+    `;
+    root.appendChild(card);
+  });
+
+  updateProgress();
+  startTimer();
+}
+
+function selectAnswer(num, letter) {
+  if (state.submitted) return;
+  state.answers[num] = letter;
+  ["A", "B", "C", "D"].forEach(l => {
+    const el = document.getElementById(`opt-${num}-${l}`);
+    if (el) el.classList.toggle("selected", l === letter);
+  });
+  const nav = document.getElementById(`nav-${num}`);
+  if (nav) nav.classList.add("answered");
+  updateProgress();
+}
+
+function toggleFlag(num) {
+  state.flagged[num] = !state.flagged[num];
+  const btn = document.getElementById(`flag-${num}`);
+  btn.classList.toggle("active", state.flagged[num]);
+  btn.textContent = state.flagged[num] ? "★ 已標記待查" : "☆ 標記待查";
+  const nav = document.getElementById(`nav-${num}`);
+  nav.classList.toggle("flagged", state.flagged[num]);
+  if (state.submitted) refreshExportPrompt();
+}
+
+function updateProgress() {
+  const total = EXAM.questions.length;
+  const done = Object.keys(state.answers).length;
+  document.getElementById("progressDisplay").textContent = `${done} / ${total}`;
+  document.getElementById("bottomStatus").textContent =
+    state.submitted ? "已完成批改，可複製錯題給 Gemini 複習" : `已作答 ${done} / ${total} 題`;
+}
+
+function calcGrade(rate) {
+  for (const [minRate, grade, desc] of GRADE_THRESHOLDS) {
+    if (rate >= minRate) return { grade, desc };
+  }
+  return { grade: "C", desc: "待加強" };
+}
+
+function submitExam() {
+  const total = EXAM.questions.length;
+  const done = Object.keys(state.answers).length;
+  if (done < total) {
+    const ok = confirm(`還有 ${total - done} 題尚未作答，確定要直接交卷批改嗎？`);
+    if (!ok) return;
+  }
+
+  state.submitted = true;
+  if (state.timerId) clearInterval(state.timerId);
+
+  let correctCount = 0;
+  const domainStats = {};
+
+  EXAM.questions.forEach(q => {
+    const userAns = state.answers[q.number] || "未作答";
+    const isCorrect = userAns === q.answer;
+    if (isCorrect) correctCount++;
+
+    if (!domainStats[q.domain]) domainStats[q.domain] = { total: 0, correct: 0 };
+    domainStats[q.domain].total++;
+    if (isCorrect) domainStats[q.domain].correct++;
+
+    // Lock inputs and highlight
+    ["A", "B", "C", "D"].forEach(l => {
+      const el = document.getElementById(`opt-${q.number}-${l}`);
+      const inp = el.querySelector("input");
+      inp.disabled = true;
+      el.classList.remove("selected");
+      if (l === q.answer) el.classList.add("correct-opt");
+      else if (l === userAns && !isCorrect) el.classList.add("wrong-opt");
+    });
+
+    const nav = document.getElementById(`nav-${q.number}`);
+    nav.classList.remove("answered");
+    nav.classList.add(isCorrect ? "correct" : "wrong");
+
+    const exp = document.getElementById(`exp-${q.number}`);
+    exp.classList.add("show");
+    exp.innerHTML = `
+      <div class="exp-status ${isCorrect ? 'ok' : 'err'}">
+        ${isCorrect ? '✅ 答對！' : `❌ 答錯（你的作答：${userAns} ｜ 正確答案：${q.answer}）`}
+      </div>
+      <div><strong>【考點】</strong>${q.domain} — ${q.concept_tag}</div>
+      <div style="margin-top:6px;"><strong>【詳解】</strong>${q.explanation}</div>
+      ${q.trap_note ? `<div style="margin-top:6px;color:var(--accent);"><strong>【會考誘答陷阱提醒】</strong>${q.trap_note}</div>` : ""}
+    `;
+  });
+
+  const rate = total > 0 ? correctCount / total : 0;
+  const pct = Math.round(rate * 100);
+  const g = calcGrade(rate);
+
+  document.getElementById("scoreHero").innerHTML = `
+    <div class="stat-box"><div class="stat-val">${correctCount} / ${total}</div><div class="stat-lbl">答對題數</div></div>
+    <div class="stat-box"><div class="stat-val">${pct}%</div><div class="stat-lbl">答對率</div></div>
+    <div class="stat-box"><div class="stat-val">${g.grade}</div><div class="stat-lbl">會考落點預估（${g.desc}）</div></div>
+    <div class="stat-box"><div class="stat-val">${total - correctCount} 題</div><div class="stat-lbl">待補救錯題數</div></div>
+  `;
+
+  let rows = "";
+  Object.entries(domainStats).forEach(([dom, st]) => {
+    const p = Math.round((st.correct / st.total) * 100);
+    rows += `<tr><td>${dom}</td><td>${st.correct} / ${st.total}</td><td>${p}%</td><td>${p < 70 ? '⚠️ 優先補強' : '✅ 穩定'}</td></tr>`;
+  });
+  document.getElementById("domainBreakdown").innerHTML = `
+    <table class="domain-table">
+      <thead><tr><th>領域／單元</th><th>答對題數</th><th>正確率</th><th>診斷建議</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  document.getElementById("resultCard").classList.add("show");
+  document.getElementById("submitBtn").style.display = "none";
+  document.getElementById("resetBtn").style.display = "inline-block";
+  updateProgress();
+  refreshExportPrompt();
+  document.getElementById("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function buildGeminiPrompt() {
+  const includeFlagged = document.getElementById("includeFlagged")?.checked ?? true;
+  const groupMap = {};
+  (EXAM.groups || []).forEach(g => groupMap[g.id] = g);
+
+  const total = EXAM.questions.length;
+  const correctCount = EXAM.questions.filter(q => state.answers[q.number] === q.answer).length;
+  const pct = Math.round((correctCount / total) * 100);
+  const g = calcGrade(correctCount / total);
+
+  const targets = EXAM.questions.filter(q => {
+    const isWrong = (state.answers[q.number] || "未作答") !== q.answer;
+    const isFlagged = !!state.flagged[q.number];
+    return isWrong || (includeFlagged && isFlagged);
+  });
+
+  if (targets.length === 0) {
+    return `你是一位專精台灣 108 課綱「國中教育會考（${EXAM.subject}科）」的金牌一對一家教。
+我今年國三、明年要考國中會考，剛剛做完【${EXAM.title}】拿了滿分（${correctCount}/${total} 題全對，預估等級 ${g.grade}），而且沒有標記不確定的題目！
+請幫我從這份考卷涵蓋的主題（${[...new Set(EXAM.questions.map(q=>q.concept_tag))].join('、')}）中，挑出 3 個會考最容易出現「進階誘答變化題」的觀念，用一問一答的方式出 3 題高難度 A++ 挑戰題考考我，等我作答後再講解！`;
+  }
+
+  const headerPrompt = `你是一位專精台灣 108 課綱「國中教育會考（${EXAM.subject}科）」的金牌一對一家教。
+我今年國三，明年就要參加國中教育會考。以下是我剛做完【${EXAM.title}】後的錯題（以及我沒把握的標記題），請你嚴格按照以下 5 個教學步驟，陪我把觀念徹底糾正：
+
+【對你的教學要求（請務必遵守）】
+1. **先診斷我的錯誤思維**：先根據「我選的答案」和「正確答案」的差異，一針見血指出我可能是哪個觀念搞混、或掉進了哪種會考常見誘答陷阱。
+2. **用國三聽得懂的白話講解解題線索**：不要只照唸制式詳解！請帶我抓出題幹關鍵字／圖表數據／文意轉折，一步步推導正確答案，並簡要說明其他錯誤選項錯在哪。
+3. **觀念對照表或記憶口訣**：針對這題背後的核心考點，幫我整理一個「30 秒能看懂的小表格或口訣」，避免下次再錯。
+4. **互動式過關檢驗（最重要！）**：請**一次只講解 1 題**（不要一次把全部錯題一口氣寫完！），每講完 1 題後，請立刻出 1 題「同觀念的會考等級四選一類題」考我，等我回覆答案並確認我真的懂了，再進入下一題。
+5. **最後總結弱點處方籤**：等所有錯題都複習過關後，請幫我總結這份考卷我最容易錯的 3 個觀念盲點，以及考前必記重點。
+
+==================================================
+【本次測驗成績概況】
+- 測驗名稱：${EXAM.title}
+- 測驗日期：${EXAM.date}
+- 科目：國中會考「${EXAM.subject}科」
+- 成績：${correctCount} / ${total} 題（答對率 ${pct}%，預估會考落點：${g.grade}）
+- 本次匯出待糾正題數：${targets.length} 題
+==================================================
+`;
+
+  let body = "";
+  targets.forEach((q, idx) => {
+    const userAns = state.answers[q.number] || "未作答";
+    const userAnsText = q.options[userAns] ? `(${userAns}) ${stripHtml(q.options[userAns])}` : "未作答";
+    const correctAnsText = `(${q.answer}) ${stripHtml(q.options[q.answer])}`;
+    const statusTag = userAns === q.answer ? "【標記不確定但猜對】" : "【答錯】";
+    let groupContext = "";
+    if (q.group_id && groupMap[q.group_id]) {
+      groupContext = `
+[題組閱讀材料 — ${groupMap[q.group_id].title}]
+${stripHtml(groupMap[q.group_id].content_html)}
+`;
+    }
+    const trapText = q.trap_note ? stripHtml(q.trap_note) : "請協助診斷學生混淆的核心觀念與誘答陷阱";
+    body += `
+--- 第 ${idx + 1} 題待糾正（原卷第 ${q.number} 題）${statusTag} ---
+領域／核心考點：${q.domain} ／ ${q.concept_tag}${q.current_event_ref ? '（時事結合：' + q.current_event_ref + '）' : ''}${groupContext}
+題目：${stripHtml(q.stem)}
+完整選項：
+(A) ${stripHtml(q.options.A)}
+(B) ${stripHtml(q.options.B)}
+(C) ${stripHtml(q.options.C)}
+(D) ${stripHtml(q.options.D)}
+▶ 我的錯誤／作答選項：${userAnsText}
+▶ 正確答案：${correctAnsText}
+▶ 觀念盲點提示：${trapText}
+▶ 原卷解析重點：${stripHtml(q.explanation)}
+`;
+  });
+
+  return headerPrompt + body + `
+請先從「第 1 題待糾正」開始以蘇格拉底式提問帶我診斷觀念盲點，講解完後出 1 題類題考我！`;
+}
+
+function refreshExportPrompt() {
+  const box = document.getElementById("promptPreview");
+  if (box) box.value = buildGeminiPrompt();
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("aria-hidden", "true");
+  ta.style.position = "fixed";
+  ta.style.top = "0";
+  ta.style.left = "-9999px";
+  ta.style.width = "2em";
+  ta.style.height = "2em";
+  ta.style.padding = "0";
+  ta.style.border = "none";
+  ta.style.outline = "none";
+  ta.style.boxShadow = "none";
+  ta.style.background = "transparent";
+  ta.style.fontSize = "16px";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+
+  // iPadOS / iOS Safari 相容選取寫法
+  ta.contentEditable = true;
+  ta.readOnly = false;
+  ta.focus();
+  ta.select();
+  try {
+    ta.setSelectionRange(0, text.length);
+  } catch (e) {}
+
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyWrongPrompt() {
+  const text = buildGeminiPrompt();
+  let copied = false;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (err) {
+      copied = fallbackCopyText(text);
+    }
+  } else {
+    copied = fallbackCopyText(text);
+  }
+
+  if (copied) {
+    showToast("✅ 已複製錯題與家教提示詞！可直接貼給 Gemini 觀念除錯家教");
+  } else {
+    const box = document.getElementById("promptPreview");
+    if (box) {
+      box.readOnly = false;
+      box.focus();
+      box.select();
+      try { box.setSelectionRange(0, box.value.length); } catch (e) {}
+      try { copied = document.execCommand("copy"); } catch (e) {}
+      box.readOnly = true;
+    }
+    showToast(copied ? "✅ 已複製錯題與家教提示詞！" : "⚠️ 請長按下方文字框全選複製，或改點「下載錯題 TXT 檔」");
+  }
+}
+
+function downloadWrongPrompt() {
+  const text = buildGeminiPrompt();
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${EXAM.date}_${EXAM.subject}_會考錯題給Gemini複習.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("💾 已下載錯題 TXT 檔！");
+}
+
+function toggleWrongOnly() {
+  state.wrongOnly = !state.wrongOnly;
+  EXAM.questions.forEach(q => {
+    const card = document.getElementById(`qcard-${q.number}`);
+    const isCorrect = state.answers[q.number] === q.answer;
+    if (state.wrongOnly && isCorrect && !state.flagged[q.number]) {
+      card.style.display = "none";
+    } else {
+      card.style.display = "block";
+    }
+  });
+  showToast(state.wrongOnly ? "🔍 目前僅顯示錯題與標記題" : "📋 已顯示全部題目");
+}
+
+function resetExam() {
+  if (!confirm("確定要清除作答紀錄並重新作答嗎？")) return;
+  state.answers = {};
+  state.flagged = {};
+  state.submitted = false;
+  state.wrongOnly = false;
+  state.remainingSec = (EXAM.suggested_minutes || 40) * 60;
+  document.getElementById("resultCard").classList.remove("show");
+  document.getElementById("submitBtn").style.display = "inline-block";
+  document.getElementById("resetBtn").style.display = "none";
+  renderExam();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+renderExam();
+</script>
+</body>
+</html>

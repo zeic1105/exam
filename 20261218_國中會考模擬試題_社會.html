@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>20261218 國中教育會考模擬試題（社會科）</title>
+<style>
+  :root {
+    --primary: #1E4E79;
+    --accent: #2B6CB0;
+    --badge-bg: #EBF8FF;
+    --bg: #F6F7FB;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --ok-bg: #ECFDF5;
+    --ok-border: #10B981;
+    --ok-text: #065F46;
+    --err-bg: #FEF2F2;
+    --err-border: #EF4444;
+    --err-text: #991B1B;
+    --warn-bg: #FFFBEB;
+    --warn-border: #F59E0B;
+    --font-size: 16px;
+  }
+  body.dark {
+    --bg: #111827;
+    --card: #1F2937;
+    --text: #F3F4F6;
+    --muted: #9CA3AF;
+    --border: #374151;
+    --badge-bg: #2D3748;
+    --ok-bg: #064E3B;
+    --ok-text: #A7F3D0;
+    --err-bg: #7F1D1D;
+    --err-text: #FECACA;
+    --warn-bg: #78350F;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--font-size);
+    line-height: 1.75;
+    padding-bottom: 80px;
+  }
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.12rem;
+    letter-spacing: 0.5px;
+  }
+  .brand .sub {
+    font-size: 0.8rem;
+    opacity: 0.9;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.16);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.32); }
+  .container {
+    max-width: 960px;
+    margin: 20px auto;
+    padding: 0 14px;
+  }
+  .intro-card, .result-card, .q-card, .group-banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .intro-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .meta-tag {
+    background: var(--badge-bg);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  body.dark .meta-tag { color: #93C5FD; }
+  .nav-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .nav-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .nav-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .nav-dot.flagged::after {
+    content: "★";
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    font-size: 11px;
+    color: #F59E0B;
+  }
+  .nav-dot.correct { background: #10B981; color: #fff; border-color: #10B981; }
+  .nav-dot.wrong { background: #EF4444; color: #fff; border-color: #EF4444; }
+  .group-banner {
+    border-left: 6px solid var(--accent);
+    background: var(--card);
+  }
+  .group-title {
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+  }
+  .passage-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 8px;
+    white-space: normal;
+  }
+  .passage-box table, .q-stem table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.92rem;
+  }
+  .passage-box th, .passage-box td, .q-stem th, .q-stem td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .passage-box th, .q-stem th {
+    background: var(--badge-bg);
+    font-weight: 700;
+  }
+  .svg-wrap {
+    margin: 12px 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 6px;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .q-num-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: var(--primary);
+  }
+  body.dark .q-num-badge { color: #93C5FD; }
+  .q-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .q-tag {
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .flag-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+  .flag-btn.active {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: #B45309;
+    font-weight: 700;
+  }
+  .q-stem {
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .opt-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .opt-label:hover { border-color: var(--primary); background: var(--badge-bg); }
+  .opt-label input { margin-top: 5px; transform: scale(1.15); cursor: pointer; }
+  .opt-label.selected { border-color: var(--primary); background: var(--badge-bg); font-weight: 600; }
+  .opt-label.correct-opt { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); font-weight: 700; }
+  .opt-label.wrong-opt { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); font-weight: 700; }
+  .explanation {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 5px solid var(--primary);
+    background: var(--bg);
+    font-size: 0.94rem;
+  }
+  .explanation.show { display: block; }
+  .exp-status {
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .exp-status.ok { color: #059669; }
+  .exp-status.err { color: #DC2626; }
+  .submit-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    z-index: 95;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-secondary {
+    background: #10B981;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.dark .btn-outline { color: #93C5FD; border-color: #93C5FD; }
+  .result-card {
+    display: none;
+    border: 2px solid var(--primary);
+  }
+  .result-card.show { display: block; }
+  .score-hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  body.dark .stat-val { color: #93C5FD; }
+  .stat-lbl { font-size: 0.82rem; color: var(--muted); }
+  .gemini-export-box {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(16,185,129,0.08));
+    border: 1.5px solid #3B82F6;
+  }
+  .gemini-export-box h3 {
+    margin: 0 0 8px 0;
+    color: #1D4ED8;
+  }
+  body.dark .gemini-export-box h3 { color: #93C5FD; }
+  .export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .prompt-preview {
+    width: 100%;
+    min-height: 180px;
+    font-family: Consolas, "Noto Sans TC", monospace;
+    font-size: 0.85rem;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    resize: vertical;
+  }
+  .domain-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.92rem;
+  }
+  .domain-table th, .domain-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .domain-table th { background: var(--badge-bg); }
+  .toast {
+    position: fixed;
+    top: 75px;
+    right: 20px;
+    background: #111827;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 600px) {
+    header.topbar { padding: 10px 12px; }
+    .intro-card, .q-card, .group-banner, .result-card { padding: 15px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1 id="examTitle">20261218 國中教育會考模擬試題（社會科）</h1>
+    <div class="sub" id="examSubtitle">108 課綱素養導向 × 近五年會考趨勢 × 2026 時事整合</div>
+  </div>
+  <div class="controls">
+    <a href="index.html" class="ctrl-btn" style="text-decoration:none;">🏠 回題庫</a>
+    <span class="pill" id="timerDisplay">⏱ 40:00</span>
+    <span class="pill" id="progressDisplay">0 / 0</span>
+    <button class="ctrl-btn" onclick="changeFont(1)">A+</button>
+    <button class="ctrl-btn" onclick="changeFont(-1)">A-</button>
+    <button class="ctrl-btn" onclick="toggleDark()">🌓 深淺色</button>
+  </div>
+</header>
+
+<div class="toast" id="toast">已複製！</div>
+
+<main class="container">
+  <section class="intro-card">
+    <div style="font-weight:800;font-size:1.05rem;">📌 本週測驗說明與命題範圍</div>
+    <p id="examIntro" style="margin:6px 0 10px 0;"></p>
+    <div class="intro-meta" id="introMeta"></div>
+    <div style="margin-top:12px;font-size:0.86rem;color:var(--muted);">
+      💡 作答技巧：不確定的題目可按右上角「★ 標記待查」，交卷後可連同錯題一起「一鍵複製給 Gemini 家教」幫你把觀念徹底補齊！
+    </div>
+    <div class="nav-grid" id="navGrid"></div>
+  </section>
+
+  <section class="result-card" id="resultCard">
+    <h2 style="margin:0 0 8px 0;">📊 測驗結果與會考等級落點預估</h2>
+    <div class="score-hero" id="scoreHero"></div>
+    <div id="domainBreakdown"></div>
+
+    <div class="gemini-export-box">
+      <h3>🤖 一鍵複製錯題給 Gemini（專為「觀念除錯家教」Gem 打造）</h3>
+      <p style="margin:4px 0 8px 0;font-size:0.9rem;">
+        按下下方按鈕後，系統會自動把<strong>「蘇格拉底式觀念除錯家教提示詞 ＋ 你的錯題完整題幹、錯誤選項、正確答案與觀念盲點提示」</strong>複製到剪貼簿（完整支援 iPadOS Safari 與電腦）！直接貼給「觀念除錯家教」Gem 或一般 Gemini 對話框，就能逐題打通盲點！
+      </p>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.9rem;cursor:pointer;">
+        <input type="checkbox" id="includeFlagged" checked onchange="refreshExportPrompt()">
+        同時匯出「標記 ★ 待查但猜對」的題目（推薦勾選，避免考場運氣好卻觀念不穩）
+      </label>
+      <div class="export-actions">
+        <button type="button" class="btn-secondary" onclick="copyWrongPrompt()">📋 一鍵複製錯題給 Gemini</button>
+        <button type="button" class="btn-outline" onclick="downloadWrongPrompt()">💾 下載錯題 TXT 檔</button>
+        <button type="button" class="ctrl-btn" style="color:var(--text);border-color:var(--border);" onclick="toggleWrongOnly()">🔍 切換只看錯題／全部題目</button>
+      </div>
+      <textarea class="prompt-preview" id="promptPreview" readonly></textarea>
+    </div>
+  </section>
+
+  <div id="questionsRoot"></div>
+</main>
+
+<div class="submit-bar" id="submitBar">
+  <span id="bottomStatus" style="font-size:0.92rem;font-weight:600;">尚未作答</span>
+  <button class="btn-primary" id="submitBtn" onclick="submitExam()">✅ 交卷批改並分析錯題</button>
+  <button class="btn-outline" id="resetBtn" style="display:none;" onclick="resetExam()">🔄 重新作答</button>
+</div>
+
+<script>
+const EXAM = {"title": "20261218 國中教育會考模擬試題（社會科）", "subject": "社會", "date": "20261218", "suggested_minutes": 40, "intro": "本卷依據 111–115 年國中教育會考社會科命題比例與趨勢設計（共 20 題：歷史 6 題、地理 7 題、公民 7 題，包含單題 14 題與 2 組史地公跨科整合題組），內嵌臺灣傳統地名地形 SVG 圖、北半球地中海型氣候 SVG 圖與碳費／碳交易運作流程 SVG 圖，並深度融入 2026 年 12 月最新時事：行政院不副署與《憲法》第 70 條爭議、《財劃法》與財政分權、環境部「台灣碳交易試行平台」暨國際綠色關稅、2026 勞動新制與《災害防救法》增訂堰塞湖與復原假。", "groups": [{"id": "S_G1", "title": "題組一（第 15～17 題・公民經濟×地理全球化×2026 時事）：台灣碳交易試行平台與全球綠色貿易角力", "content_html": "<p>2026 年 12 月環境部正式啟動「台灣碳交易試行平台」，象徵臺灣的淨零治理從單純向排碳大戶課徵「碳費」邁向「碳市場交易」階段（見下圖）。與此同時，2026 年國際貿易局勢升溫：美國貿易代表署（USTR）針對製造業產能過剩與高碳排補貼展開調查，研擬將碳排指標納入關稅壁壘；聯合國貿易與發展會議（UNCTAD）則於年底報告呼籲各國，在推動氣候規範之餘，應降低太陽能板、儲能電池等綠色技術產品的關稅與非關稅障礙，以免拖慢全球減碳進程。</p><div class='svg-wrap'><svg width='440' height='170' viewBox='0 0 440 170' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='440' height='170' fill='#f8fafc'/><rect x='15' y='15' width='190' height='140' rx='8' fill='#eff6ff' stroke='#2563eb' stroke-width='1.5'/><text x='30' y='37' font-size='12' font-weight='bold' fill='#1e3a8a'>機制一：政府課徵「碳費」</text><text x='28' y='58' font-size='10.5' fill='#1f2937'>• 政府直接訂定每公噸費率</text><text x='28' y='76' font-size='10.5' fill='#1f2937'>• 高碳排工廠依排放量繳費</text><text x='28' y='94' font-size='10.5' fill='#1f2937'>• 屬於「以價制量」行政稅費</text><text x='28' y='118' font-size='10' fill='#1d4ed8'>目的：將外部環境成本內部化</text><rect x='235' y='15' width='190' height='140' rx='8' fill='#ecfdf5' stroke='#059669' stroke-width='1.5'/><text x='248' y='37' font-size='12' font-weight='bold' fill='#065f46'>機制二：「碳交易試行平台」</text><text x='248' y='58' font-size='10.5' fill='#1f2937'>• 設定總量上限與核配減量額度</text><text x='248' y='76' font-size='10.5' fill='#1f2937'>• 減碳超前廠可賣出多餘碳權</text><text x='248' y='94' font-size='10.5' fill='#1f2937'>• 減碳困難廠可向市場買碳權</text><text x='248' y='118' font-size='10' fill='#047857'>目的：透過市場機制達最低減碳成本</text></svg></div>"}, {"id": "S_G2", "title": "題組二（第 18～20 題・史地公跨科整合×2026 時事）：臺灣災害防救體制演進與《災害防救法》修法", "content_html": "<p>2026 年 12 月，立法院內政委員會初審通過《災害防救法》修正草案，因應花蓮山區近年因強震與豪雨引發的邊坡崩塌阻塞河道危機，正式將「堰塞湖」與海嘯增列為法定災害類型，並擬增訂勞工因天災受影響的每年最高 5 日「災後復原假」。回顧臺灣歷史，從清代民間修築圳道、日治時期於 1935 年中部大地震後首度訂立建築防震法規，到當代建立「事前預警＋災後勞動權益保障」的法制體系，展現人類面對自然極端挑戰的制度學習。</p>"}], "questions": [{"number": 1, "group_id": null, "domain": "歷史（臺灣史）", "concept_tag": "清領後期自強新政與臺灣建省", "difficulty": "基礎", "current_event_ref": "", "stem": "19 世紀末清廷意識到臺灣海防與戰略地位重要，先後派遣沈葆楨與劉銘傳來臺推動近代化建設。下列哪一組建設與歷史人物的配對**完全正確**？", "options": {"A": "沈葆楨：開山撫番、取消渡臺禁令、興建億載金城強化府城海防。", "B": "劉銘傳：因牡丹社事件來臺設防，並首度將臺灣升格為「福建省臺灣府」。", "C": "沈葆楨：擔任臺灣建省後首任巡撫，鋪設基隆至新竹的縱貫鐵路。", "D": "劉銘傳：在臺南開辦英法語學校「西學堂」，並實施「消極治臺」禁止漢人入山。"}, "answer": "A", "explanation": "1874 年牡丹社事件後清廷派沈葆楨來臺，推動開山撫番、廢除渡臺禁令、於臺南建億載金城（二鯤鯓砲臺）並增設臺北府，選 (A)。1884 年中法戰爭後清廷設「臺灣省」，首任巡撫為劉銘傳，推動基隆—新竹鐵路、臺北城電燈、郵政電報與臺北西學堂，故 (B)(C)(D) 均把兩人功績混亂！", "trap_note": "清領後期兩大建設功臣口訣：「沈葆楨（牡丹社後）＝開山撫番、廢渡臺禁、億載金城；劉銘傳（中法戰後、首任巡撫）＝鐵路郵電、樟腦專賣、西學堂」！"}, {"number": 2, "group_id": null, "domain": "歷史（臺灣史）", "concept_tag": "戰後臺灣土地改革與民主轉型脈絡", "difficulty": "中階", "current_event_ref": "", "stem": "國民政府遷臺初期為穩定農村經濟與社會秩序，於 1949 至 1953 年間分階段推動土地改革。下列關於戰後土地改革三步驟及其歷史影響的敘述，何者正確？", "options": {"A": "改革順序依序為：耕者有其田 → 公地放領 → 三七五減租。", "B": "「三七五減租」規定地租不得超過主要作物正產品全年收穫總量的千分之三百七十五，減輕佃農負擔。", "C": "「耕者有其田」是政府無償沒收地主所有土地，未給予任何地價補償或四大公司股票。", "D": "土地改革完成後，臺灣地主階層全面轉向海外投資，完全退出戰後國內民營企業發展。"}, "answer": "B", "explanation": "戰後土改三部曲順序為：① 1949「三七五減租」（地租上限 37.5%）→ ② 1951「公地放領」（國有公地賣給農民）→ ③ 1953「耕者有其田」（徵收地主超額耕地轉售現耕農，並以土地實物債券與水泥、造紙、工礦、農林四大公營事業股票補償地主，帶動地主資金投入工商業），選 (B)。", "trap_note": "口訣：「3（三七五減租）→ 公（公地放領）→ 耕（耕者有其田）」！且四大公司股票讓許多傳統地主轉型為工商業資本家！"}, {"number": 3, "group_id": null, "domain": "歷史（中國史）", "concept_tag": "漢代絲路開通與東西文化交流", "difficulty": "基礎", "current_event_ref": "", "stem": "西漢武帝時期派遣使者出使西域，原先目的是為了聯合大月氏夾擊匈奴，意外打通了連接東亞、中亞與地中海世界的「陸上絲綢之路」。這條商道在漢唐時期對歐亞文明產生了哪一項重大交流影響？", "options": {"A": "美洲的玉米與番薯透過陸上絲路在漢代大量傳入關中平原種植。", "B": "中國的絲綢、造紙術與羅盤等技術陸續西傳，而印度的佛教與西域的葡萄、胡蘿蔔等物產東傳中國。", "C": "歐洲十字軍東征透過絲路直接佔領漢朝長安城並設立行省。", "D": "漢朝因絲路貿易繁榮而將國教改為伊斯蘭教並使用阿拉伯數字記帳。"}, "answer": "B", "explanation": "張騫通西域開啟絲路交流：中國向西輸出絲綢、漆器、鐵器與後來西傳的造紙術等；西域與印度則傳入汗血馬、葡萄、石榴、苜蓿、胡蘿蔔以及佛教文化，選 (B)。(A) 美洲作物為 15–16 世紀地理大發現後才傳入；(C) 十字軍東征在 11–13 世紀（宋代）；(D) 伊斯蘭教創立於 7 世紀（唐初）。", "trap_note": "小心時代錯置！看到「玉米、番薯、馬鈴薯、番茄」＝明代中期以後（地理大發現），漢唐絲路傳入的是「葡萄、石榴、胡麻、胡桃（核桃）、佛教」！ "}, {"number": 4, "group_id": null, "domain": "歷史（中國史）", "concept_tag": "清末自強運動 vs 日本明治維新比較", "difficulty": "高階", "current_event_ref": "", "stem": "19 世紀中葉以後，面對西方列強船堅砲利的威脅，中國推動「自強運動（洋務運動）」，日本則推行「明治維新」。甲午戰爭的結果顯示兩國改革成效大相逕庭，造成這種差異的最核心原因為何？", "options": {"A": "中國自強運動只著重購買軍艦、翻譯西書與興辦兵工廠等「器物層面」，未觸及政治體制與教育制度根本改革。", "B": "日本明治維新完全拒絕西方現代工業與立憲制度，僅靠武士刀戰勝清軍。", "C": "清廷在自強運動期間將全國軍費全數用於資助朝鮮建國，導致北洋艦隊毫無武器可用。", "D": "日本當時的人口總數與國土面積皆為清帝國的十倍以上，資源先天遠勝中國。"}, "answer": "A", "explanation": "清末自強運動奉行「中學為體，西學為用」，僅進行器物與軍事模仿（江南製造局、北洋艦隊、同文館），守舊官僚阻撓且缺乏政治憲政與全面教育制度改造；日本明治維新則進行「廢藩置縣、君主立憲、義務教育、殖產興業」全方位體制革新，因而躍升列強，選 (A)。", "trap_note": "中國近代化三階段口訣：「器物（自強運動）→ 制度（戊戌變法／立憲／辛亥革命）→ 思想文化（新文化運動）」；甲午戰敗正是「只改器物不改制度」的檢驗結果！"}, {"number": 5, "group_id": null, "domain": "歷史（世界史）", "concept_tag": "歐洲啟蒙運動核心思想與近代民主革命", "difficulty": "中階", "current_event_ref": "", "stem": "17 至 18 世紀歐洲「啟蒙運動」思想家主張以人類理性檢視政治與社會制度，深刻影響了美國獨立與法國大革命。下列哪一位啟蒙思想家與其核心政治主張的配對**完全正確**？", "options": {"A": "洛克（Locke）：主張「君權神授」，認為人民無論何時皆絕對不可反抗國王統治。", "B": "孟德斯鳩（Montesquieu）：提出「行政、立法、司法三權分立」相互制衡，防止政府濫權。", "C": "伏爾泰（Voltaire）：反對言論自由與宗教寬容，主張由教會嚴格審查所有書籍。", "D": "盧梭（Rousseau）：主張國家權力屬於少數世襲貴族，平民不應享有選舉權。"}, "answer": "B", "explanation": "(B) 法國思想家孟德斯鳩在《論法的精神》提出「三權分立、互相制衡」，成為美國聯邦憲法與現代民主憲政基石，完全正確！\n(A) 洛克主張「天賦人權（生命、自由、財產）」與社會契約論，政府暴政時人民有權推翻；(C) 伏爾泰提倡言論自由與宗教寬容；(D) 盧梭主張「主權在民（公意）」。", "trap_note": "啟蒙三大巨頭必考配對：「洛克＝天賦人權、孟德斯鳩＝三權分立、盧梭＝主權在民、伏爾泰＝言論宗教自由」！"}, {"number": 6, "group_id": null, "domain": "地理（臺灣地理）", "concept_tag": "臺灣傳統地名與地形水文判讀", "difficulty": "中階", "current_event_ref": "", "stem": "臺灣各地的傳統地名往往反映先民拓墾時的自然地形與水利特色。觀察下方四處地名與臺灣局部地形示意圖，下列配對推論何者最合理？<div class='svg-wrap'><svg width='430' height='160' viewBox='0 0 430 160' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='430' height='160' fill='#f8fafc'/><rect x='14' y='18' width='192' height='58' rx='6' fill='#fef3c7' stroke='#d97706'/><text x='24' y='38' font-size='11.5' font-weight='bold' fill='#92400e'>① 桃園「大陂／青埔」（台地）</text><text x='24' y='56' font-size='10' fill='#374151'>先民挖築人工蓄水池灌溉農田</text><rect x='224' y='18' width='192' height='58' rx='6' fill='#dcfce7' stroke='#16a34a'/><text x='234' y='38' font-size='11.5' font-weight='bold' fill='#166534'>② 宜蘭「五結／二結」（平原）</text><text x='234' y='56' font-size='10' fill='#374151'>清代漢人集資合股開墾按區編列</text><rect x='14' y='88' width='192' height='58' rx='6' fill='#e0f2fe' stroke='#0284c7'/><text x='24' y='108' font-size='11.5' font-weight='bold' fill='#075985'>③ 雲嘉海線「四湖／沙崙」（沿海）</text><text x='24' y='126' font-size='10' fill='#374151'>沿海沙丘堆積（「崙」指沙丘土丘）</text><rect x='224' y='88' width='192' height='58' rx='6' fill='#fee2e2' stroke='#dc2626'/><text x='234' y='108' font-size='11.5' font-weight='bold' fill='#991b1b'>④ 澎湖與東北角「南寮／深澳」</text><text x='234' y='126' font-size='10' fill='#374151'>「澳」指可供船隻停泊避風的海灣</text></svg></div><br>若地理老師要帶學生實地考察「地勢平坦但河道較淺、天然湖泊少，因此須人工修築數千口『埤塘』蓄水以解決旱季灌溉問題」的地形區，最可能前往哪一處地名區？", "options": {"A": "① 桃園台地（埤塘地形區）", "B": "② 宜蘭蘭陽平原（結／圍地形區）", "C": "③ 雲嘉沿海沙崙區", "D": "④ 東北角深澳岬灣漁港"}, "answer": "A", "explanation": "桃園台地因由老舊沖積扇抬升而成，河川多向四方輻射且河短水淺、缺乏大型天然湖泊，先民遂挖掘無數人工「埤塘（陂）」蓄水灌溉，贏得「千塘之鄉」美名，選 (A)。(B) 宜蘭「結、圍」為漢人集體合股開墾防禦聚落組織；(C)「崙」為小山丘或沿海沙丘；(D)「澳」為灣澳漁港。", "trap_note": "臺灣傳統地名考點：「埤/陂＝人工蓄水池（桃園台地）」、「崙＝沙丘土丘」、「坑/股/窩＝山谷凹地」、「結/圍/城＝集資防禦聚落（宜蘭）」！"}, {"number": 7, "group_id": null, "domain": "地理（世界地理）", "concept_tag": "北半球地中海型氣候圖判讀與植被特徵", "difficulty": "高階", "current_event_ref": "", "stem": "觀察下方某世界知名觀光城市的氣溫雨量圖。根據圖中氣候統計特徵，關於該城市的地理位置、氣候類型與當地農業景觀的推論，下列何者完全正確？<div class='svg-wrap'><svg width='430' height='200' viewBox='0 0 430 200' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='430' height='200' fill='#ffffff'/><line x1='50' y1='165' x2='380' y2='165' stroke='#333' stroke-width='1.5'/><line x1='50' y1='25' x2='50' y2='165' stroke='#333' stroke-width='1.5'/><line x1='380' y1='25' x2='380' y2='165' stroke='#333' stroke-width='1.5'/><text x='10' y='20' font-size='11' fill='#dc2626'>氣溫(°C)</text><text x='365' y='20' font-size='11' fill='#2563eb'>雨量(mm)</text><text x='22' y='45' font-size='10'>30</text><text x='22' y='85' font-size='10'>20</text><text x='22' y='125' font-size='10'>10</text><text x='28' y='165' font-size='10'>0</text><text x='385' y='45' font-size='10'>150</text><text x='385' y='105' font-size='10'>75</text><text x='385' y='165' font-size='10'>0</text><rect x='62' y='92' width='16' height='73' fill='#3b82f6'/><rect x='89' y='105' width='16' height='60' fill='#3b82f6'/><rect x='116' y='118' width='16' height='47' fill='#60a5fa'/><rect x='143' y='132' width='16' height='33' fill='#60a5fa'/><rect x='170' y='148' width='16' height='17' fill='#93c5fd'/><rect x='197' y='159' width='16' height='6' fill='#bfdbfe'/><rect x='224' y='161' width='16' height='4' fill='#bfdbfe'/><rect x='251' y='157' width='16' height='8' fill='#bfdbfe'/><rect x='278' y='138' width='16' height='27' fill='#60a5fa'/><rect x='305' y='100' width='16' height='65' fill='#3b82f6'/><rect x='332' y='82' width='16' height='83' fill='#2563eb'/><rect x='359' y='86' width='16' height='79' fill='#2563eb'/><polyline points='70,130 97,126 124,115 151,102 178,86 205,68 232,58 259,60 286,75 313,94 340,112 367,126' fill='none' stroke='#dc2626' stroke-width='2.5'/><text x='65' y='182' font-size='10'>1</text><text x='92' y='182' font-size='10'>2</text><text x='119' y='182' font-size='10'>3</text><text x='146' y='182' font-size='10'>4</text><text x='173' y='182' font-size='10'>5</text><text x='200' y='182' font-size='10'>6</text><text x='227' y='182' font-size='10'>7</text><text x='254' y='182' font-size='10'>8</text><text x='281' y='182' font-size='10'>9</text><text x='306' y='182' font-size='10'>10</text><text x='333' y='182' font-size='10'>11</text><text x='360' y='182' font-size='10'>12月</text></svg></div>", "options": {"A": "位於南半球澳洲伯斯，夏季炎熱潮濕多雷陣雨，適合大面積種植水稻。", "B": "位於北半球義大利羅馬，呈現「夏乾熱、冬溫雨」特徵，適合種植耐旱的橄欖、葡萄與柑橘。", "C": "位於北半球英國倫敦，受盛行西風吹拂而夏雨冬乾，多見廣闊溫帶草原牧羊。", "D": "位於南半球智利聖地牙哥，7 月為全年最寒冷季節且完全乾燥無雨。"}, "answer": "B", "explanation": "判讀兩步驟：① 7 月氣溫最高（約 26–27°C）、1 月最低（約 8–9°C）→ 確定在**北半球**（排除 A、D）！② 雨量呈現 6–8 月極度乾旱（夏乾），10–2 月冬季反而多雨（冬雨）→ 唯一「夏乾冬雨」的**地中海型氣候**（如義大利羅馬、希臘雅典、美國洛杉磯），夏季受副熱帶高壓籠罩乾熱，作物演化出深根厚蠟葉，盛產橄欖、葡萄、柑橘與軟木栓，選 (B)。", "trap_note": "地中海氣候永遠兩步秒殺：「先看氣溫找半球（7月高溫＝北半球），再看氣溫高時雨量少（微笑雨量凹槽對上倒U氣溫波峰）＝夏乾冬雨地中海！」"}, {"number": 8, "group_id": null, "domain": "地理（世界區域地理）", "concept_tag": "熱帶雨林過度開發與全球環境生態衝擊", "difficulty": "基礎", "current_event_ref": "", "stem": "南美洲亞馬遜盆地擁有全球面積最大的熱帶雨林，近年來卻因大規模闢建肉牛牧場、栽種出口用大豆以及非法伐木，導致雨林面積持續縮減。這項人為土地利用改變，最可能對全球與當地環境造成何種連鎖衝擊？", "options": {"A": "大量砍伐焚燒雨林會釋放儲存在林木中的碳並減少光合作用固碳，加劇全球暖化。", "B": "雨林消失後當地土壤會變得極為肥沃且能連續百年豐收，完全不會發生水土流失。", "C": "雨林植物物種單一，砍伐後有助於大幅提升地球整體的生物多樣性。", "D": "亞馬遜河流域的河川流量將永久增加十倍，並使撒哈拉沙漠變成熱帶雨林。"}, "answer": "A", "explanation": "亞馬遜熱帶雨林素有「地球之肺」與重要「碳匯」之稱，蘊含全球極高比例的陸域生物多樣性。砍伐與焚林不僅直接排放大量二氧化碳、削弱全球吸碳能力，更因熱帶雨林區「淋溶作用」極強、養分多儲存在植物體內而非貧瘠紅土中，一旦砍伐耕作數年後土壤迅速貧瘠退化並引發嚴重水土流失，選 (A)。", "trap_note": "地理核心觀念：熱帶雨林「生物多樣性極高，但土壤養分其實很貧瘠（高溫多雨淋溶作用強）」！ "}, {"number": 9, "group_id": null, "domain": "地理（地圖技能）", "concept_tag": "比例尺大小與防災地圖實務選用", "difficulty": "中階", "current_event_ref": "", "stem": "某縣市消防局針對不同防災需求編製了四份地圖（均印在相同大小的 A4 紙張上）：<br>甲圖：`1 : 2,500`（社區巷弄防災避難收容路線圖）<br>乙圖：`1 : 50,000`（鄉鎮區級流域水系與土石流警戒圖）<br>丙圖：`1 : 500,000`（全縣跨區域主要省道救災補給網圖）<br>丁圖：`1 : 5,000,000`（全臺灣與鄰近海域颱風動態路徑圖）<br>關於這四張地圖的「比例尺大小」與「涵蓋空間資訊」，下列敘述何者正確？", "options": {"A": "丁圖的比例尺最大，因此能把社區每一條巷弄與消防栓位置標示得最清楚。", "B": "甲圖的比例尺最大，涵蓋的實際地面範圍最小，但街道建築物細節最詳盡。", "C": "在 A4 紙上量得甲圖中兩地點距離 4 公分，代表實際地面距離為 10 公里。", "D": "丙圖涵蓋的實際地面面積比丁圖還要廣大許多。"}, "answer": "B", "explanation": "比例尺本質是分數：`1/2,500 > 1/50,000 > 1/500,000 > 1/5,000,000`！因此甲圖（`1:2,500`）比例尺**最大**，涵蓋地面範圍最小、圖面內容最詳細（能看清巷弄與避難所），選 (B)。驗證 (C)：甲圖 4 公分 × 2,500 = 10,000 公分 = 100 公尺（0.1 公里），非 10 公里！", "trap_note": "比例尺萬用口訣：「分母愈小，比例尺愈大，範圍愈小，內容愈詳細」；單位換算記住 `1 公里 = 100,000 公分（5 個零）`！"}, {"number": 10, "group_id": null, "domain": "地理（經濟與全球化）", "concept_tag": "現代運輸革新與跨國農業區位變遷", "difficulty": "基礎", "current_event_ref": "", "stem": "臺灣超市在冬季也能買到來自智利的櫻桃，或是在歐美聖誕節前夕看到來自非洲肯亞高山區的鮮切玫瑰花。這種跨越半個地球的生鮮農產品貿易得以普及，主要受惠於哪兩項關鍵條件的結合？", "options": {"A": "「人工運河開鑿」與「帆船季風航運」", "B": "「南北半球季節相反的互補優勢」與「現代空運及低溫冷鏈保鮮技術」", "C": "「當地政府禁止出口所有工業製品」與「高關稅貿易壁壘」", "D": "「北極冰原全面融化開通鐵路」與「人力挑夫長途運送」"}, "answer": "B", "explanation": "易腐壞的高價值生鮮蔬果與鮮花能夠跨越半球貿易，關鍵在於① 南北半球季節相反（北半球冬天恰好是智利等南半球夏季盛產期），以及② 航空貨運與低溫冷鏈（Cold Chain）保鮮技術大幅克服「時空距離與保鮮門檻」，選 (B)。", "trap_note": "高經濟價值＋易腐壞農產品（櫻桃、鮮花、高級生魚片）跨越洲際運輸＝依靠「空運＋冷鏈物流」！"}, {"number": 11, "group_id": null, "domain": "公民（憲政體制）", "concept_tag": "五權分立、預算編製權與不副署爭議（2026 時事）", "difficulty": "高階", "current_event_ref": "2026 年底行政院不予副署特別條例與《憲法》第 70 條爭議", "stem": "2026 年 12 月，立法院三讀通過由在野黨主導、要求政府普發現金的特別條例後，行政院認為該條例侵害行政權的預算編製權、違背我國《憲法》第 70 條精神，行政院長因而決定「不予副署」。依據我國《憲法》與五權分立設計，下列對於行政、立法兩院權限的說明，何者正確？", "options": {"A": "依據《憲法》規定，立法院為國家最高立法機關，有權在審議行政院預算案時任意大幅增加支出項目。", "B": "中央政府總預算案是由行政院編製並提出，再送交立法院審議；《憲法》第 70 條規定立法院對預算案不得為增加支出之提議。", "C": "若行政院長對立法院通過的法案有違憲疑義，可直接自行宣布解散司法院大法官。", "D": "我國預算審查權與彈劾權皆專屬於監察院，立法院完全不能過問政府預算。"}, "answer": "B", "explanation": "我國中央政府採權力分立與制衡：行政院負責編製並提出中央政府總預算案、立法院負責審議預算與監督施政；為防止民意代表競相擴張支出導致財政失控，《憲法》第 70 條明確規定「立法院對於行政院所提預算案，不得為增加支出之提議」，選 (B)。(C) 解釋憲法為司法院憲法法庭（大法官）職權，行政院無權解散；(D) 監察院掌彈劾、糾舉與審計（事後決算審查），事前預算審議屬於立法院。", "trap_note": "釐清兩院財政分工：「行政院（編預算、執行）→ 立法院（審預算、可刪減不得增加）→ 監察院審計部（事後審決算）」！"}, {"number": 12, "group_id": null, "domain": "公民（地方自治與財政）", "concept_tag": "中央與地方財政劃分及地方自治財源（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 《財政收支劃分法》分配角力", "stem": "2026 年底臺灣朝野持續就《財政收支劃分法》（財劃法）修正後的統籌分配稅款公式展開討論，部分離島與農業縣市擔心原本享有的財政資源與建設補助出現落差。下列關於我國「中央與地方關係」及「地方政府財源」的敘述，何者正確？", "options": {"A": "我國中央與地方權限劃分採「均權制度」，事務有全國一致性質者屬中央，有因地制宜性質者屬地方。", "B": "地方政府的所有經費必須 100% 自行向縣市民眾開徵所得稅，中央政府依法不得撥補任何款項。", "C": "房屋稅、地價稅與綜合所得稅全數屬於地方政府專屬的地方稅，不由中央統籌分配。", "D": "直轄市市長若對中央《財劃法》分配公式不滿，有權直接宣告該縣市獨立於中華民國憲法之外。"}, "answer": "A", "explanation": "我國中央與地方關係依《憲法》採「均權制度」（依事務性質劃分權限，而非中央集權或純聯邦制），選 (A)。(B)(C) 地方政府財源包括「地方稅（如房屋稅、地價稅、牌照稅、娛樂稅等）」、「規費收入」以及中央給予的「統籌分配稅款」與「一般性／計畫型補助款」（用來平衡城鄉財政落差）；所得稅、營業稅等主要稅目則屬國稅。", "trap_note": "國稅 vs 地方稅口訣：「房地牌土娛契印」是地方稅（房屋、地價、使用牌照、土地增值、娛樂、契稅、印花）；所得稅、營業稅、關稅、遺贈稅是國稅！"}, {"number": 13, "group_id": null, "domain": "公民（生活法律與消保）", "concept_tag": "通訊交易七日猶豫期與消費爭議救濟", "difficulty": "基礎", "current_event_ref": "", "stem": "國三生小華在網路購物平台買了一雙標準規格的運動鞋，收到包裹拆開試穿後覺得版型不合腳（鞋底完全乾淨無損），隔天便向賣家申請退貨，賣家卻以「拆封即視同購買，本店一概不退」為由拒絕。依據我國《消費者保護法》規定，下列說明與小華的正確救濟途徑為何？", "options": {"A": "網購屬於「通訊交易」，除法定例外商品外，消費者得於收受商品後 **7 日內** 無條件退回商品或書面解除契約，不須說明理由及負擔費用。", "B": "只要商品外包裝塑膠袋一經拆封檢查，消費者就立即喪失《消費者保護法》的任何保護。", "C": "小華與賣家發生糾紛時，必須先前往警察局提告賣家犯了《刑法》殺人未遂罪才能退費。", "D": "賣家定型化契約只要寫著「概不退貨」，其效力就高於我國《消費者保護法》的強制規定。"}, "answer": "A", "explanation": "依《消保法》通訊交易規定，消費者收受商品後 7 日內可享「猶豫期（非試用期，檢查必要限度內拆封可退）」，不須說明理由即可解約退貨（除生鮮易腐、客製化商品、已拆封影音軟體等例外），選 (A)。(D) 定型化契約違反法律強制規定或顯失公平者無效；小華若遭拒可撥打 1950 申訴、申請消費爭議調解，而非去告刑事殺人罪。", "trap_note": "實體店面買東西「沒有」七日無條件退貨權（除非商品有瑕疵）！只有「通訊交易（網購／電視購物）」與「訪問交易（路上強迫推銷）」才有七日猶豫期！"}, {"number": 14, "group_id": null, "domain": "公民（勞動權益與法律）", "concept_tag": "2026 勞動新制與勞工基本權益保障（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 最低工資與病假／育嬰留停新制", "stem": "2026 年臺灣多項勞動權益新制引發社會高度討論，包含「每月最低工資調升至 29,500 元（時薪 196 元）」、「勞工一年內請普通病假未超過 10 日，雇主不得扣發全勤獎金或給予不利考績」，以及「育嬰留職停薪可按『日』彈性申請」。某餐廳卻於年底公告：「自明年起，凡請病假一天一律扣全勤獎金 1,000 元，工讀生時薪維持 180 元」。關於該餐廳的做法與勞工因應方式，何者正確？", "options": {"A": "該餐廳公告屬於公司內部自治管理，只要老闆公布就算數，即使低於最低工資也合法。", "B": "該餐廳時薪低於法定最低工資且違法扣減病假全勤，違反《勞動基準法》等勞動法令，勞工可向當地政府勞工局申訴檢舉或申請勞資爭議調解。", "C": "只有滿 20 歲的成年正職員工受最低工資保障，國三畢業生或大學生打工完全不受勞基法規範。", "D": "勞工遇到扣薪爭議時，必須先辭職離職滿一年後才能向雇主請求補發差額。"}, "answer": "B", "explanation": "《勞動基準法》與《最低工資法》訂定的是勞工勞動條件的**最低標準（法律底線）**，雇主工作規則若違反法律強制規定則無效，不僅時薪不得低於法定最低工資（196 元），且 2026 年新制明確保障一年內未逾 10 日病假不得扣全勤；勞工遭遇權益侵害可向地方勞工主管機關申訴或申請勞資爭議調解，選 (B)。", "trap_note": "工讀生（部分工時勞工）同樣受《勞基法》與最低工資保障！雇主自訂的罰則若低於法律底線一律無效。"}, {"number": 15, "group_id": "S_G1", "domain": "跨科題組（公民經濟）", "concept_tag": "碳費 vs 碳交易市場機制比較（2026 時事）", "difficulty": "高階", "current_event_ref": "2026 台灣碳交易試行平台", "stem": "觀察【題組一】圖示對「政府課徵碳費」與「碳交易試行平台」的比較。假設甲工廠減碳技術成本極低（每減 1 公噸碳僅花 200 元），乙工廠減碳成本極高（每減 1 公噸碳須花 1,500 元），而平台上碳權市價為每公噸 600 元。若透過「碳交易平台」運作，下列哪一種情境最符合經濟誘因與市場效率？", "options": {"A": "甲工廠會選擇積極減碳並把多餘碳權以 600 元賣給乙工廠，兩家工廠都能降低總減碳成本。", "B": "乙工廠會堅持自己花 1,500 元減碳，拒絕向甲工廠購買僅 600 元的碳權。", "C": "甲工廠會停止減碳並以 600 元大量向乙工廠購買碳權來增加排放。", "D": "政府必須對甲、乙兩廠採取完全相同的強迫停工命令，才能確保交易成立。"}, "answer": "A", "explanation": "在碳交易市場中，減碳成本低的甲廠（成本 200 元）多減碳 1 噸再以 600 元賣出碳權，可淨賺 400 元；減碳成本高的乙廠（自己減要 1,500 元）改以 600 元買入碳權，可省下 900 元！透過價格機制讓「最會減碳的廠商多減碳」，以全社會最低成本達成總量減碳目標，選 (A)。", "trap_note": "看懂兩種解決外部成本的手段：「碳費／污染稅」由政府定價；「碳權交易（總量管制與交易）」由政府定總量上限、市場決定碳權價格！"}, {"number": 16, "group_id": "S_G1", "domain": "跨科題組（公民與全球化）", "concept_tag": "國際貿易壁壘對綠能轉型的雙面影響（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 USTR 與 UNCTAD 綠色貿易報告", "stem": "【題組一】提到聯合國 UNCTAD 呼籲各國降低太陽能板與儲能設備的關稅與非關稅障礙。依據國際貿易與市場供需原理，若某國反而對進口太陽能板與儲能電池課徵極高的懲罰性關稅，最可能產生哪一項經濟結果？", "options": {"A": "該國國內安裝太陽光電與儲能系統的成本上升，進而減緩能源轉型速度，由本國消費者與企業承擔較高電價。", "B": "進口太陽能板在該國的售價會立即暴跌一半，讓所有偏鄉家戶免費獲得電力。", "C": "全球各國的碳排放量會在隔天自動歸零，完全不需任何市場交易機制。", "D": "該國出口商品到其他國家時將自動獲得免關稅優惠，不受任何貿易報復。"}, "answer": "A", "explanation": "關稅會直接墊高進口商品（太陽能板與儲能電池）在國內的價格，使綠能建置成本上升、安裝意願下降，進而拖慢淨零轉型並使國內買方負擔增加，這正是 UNCTAD 提出警訊的原因，選 (A)。", "trap_note": "關稅的代價通常會轉嫁給「進口國國內的消費者或下游廠商」，同時引發貿易夥伴的關稅報復，削弱比較利益分工！"}, {"number": 17, "group_id": "S_G1", "domain": "跨科題組（地理區域與產業）", "concept_tag": "臺灣高科技產業聚落區位與綠色供應鏈轉型", "difficulty": "中階", "current_event_ref": "2026 全球供應鏈碳盤查壓力", "stem": "面對【題組一】所述的國際碳關稅與綠色供應鏈要求，臺灣以新竹、臺中、臺南三大科學園區為核心的半導體與電子製造聚落正加速採購再生能源。下列關於臺灣這三大科學園區所在地理區域與產業區位優勢的敘述，何者正確？", "options": {"A": "三大園區皆位於臺灣東部花東縱谷平原，主要利用太魯閣大理石礦產作為晶圓原料。", "B": "園區選址鄰近頂尖大學與研發機構（如清交、中興、成大），並依賴高素質工程師人才與便捷高速公路／高鐵運輸網，屬於典型的「技術／知識密集型」產業。", "C": "半導體業是高度依賴廉價勞力與港口木材的傳統勞力密集產業，因此必須全部設在深山林區。", "D": "由於科學園區工廠用電量極低，因此完全不會受到歐盟碳關稅或臺灣碳費制度的任何影響。"}, "answer": "B", "explanation": "竹科、中科、南科均位於西部走廊，鄰近研究型大學（人才與技術支援）及交通骨幹（高鐵、國道與機場），屬於技術與資本密集的高科技聚落，選 (B)。正如 background 資料所載，半導體因高耗電在臺灣首波碳費中佔近 45%，面臨極大減碳與綠電採購壓力。", "trap_note": "高科技產業區位關鍵詞：「鄰近大學研究機構（技術人才）、交通便捷（機場高鐵）、環境品質與水電穩定」。"}, {"number": 18, "group_id": "S_G2", "domain": "跨科題組（地理地形與水文）", "concept_tag": "臺灣東部地形地質與堰塞湖防災風險（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 《災害防救法》增訂堰塞湖", "stem": "【題組二】提到 2026 年《災害防救法》增訂「堰塞湖」為法定災害類型。結合臺灣東部花蓮地區的地質與地形特徵，下列關於花蓮山區容易在強震或豪雨後形成「堰塞湖」，且一旦潰決對下游威脅極大的原因，何者最為正確？", "options": {"A": "花蓮位於兩大板塊聚合碰撞帶，山勢高聳、河谷深切陡峭，強震鬆動岩層或豪雨引發山崩時易阻塞峽谷河道蓄水成湖；若天然土石壩體遭洪水沖破，龐大水量將沿陡峻河道瞬間直衝下游。", "B": "花蓮地勢全是低平無起伏的沙丘平原，因海水漲潮倒灌入陸地而形成永久性淡水堰塞湖。", "C": "堰塞湖是由人類為了發電特意用高強度鋼筋水泥興建的永久性大型水庫，結構絕對不會潰塌。", "D": "花蓮全年降雨量接近 0 毫米，屬於極度乾燥的沙漠氣候，因此永遠不會有洪水沖刷風險。"}, "answer": "A", "explanation": "花蓮處於歐亞板塊與菲律賓海板塊碰撞前緣，地殼快速抬升、溪流（如立霧溪、木瓜溪）下切形成深窄 V 型峽谷與陡峭邊坡；地震鬆動邊坡或颱風豪雨引發大規模崩塌土石堵住河谷即形成「堰塞湖」。因天然土石堆積壩體未經壓實，蓄水過滿或溢流極易快速侵蝕潰決，造成下游土石流與洪水災情，選 (A)。", "trap_note": "分辨「天然水庫（堰塞湖：土石崩塌堵河道，極不穩定易潰決）」vs「人工水庫」！臺灣東部河川特徵：「坡陡流急、峽谷深切」。"}, {"number": 19, "group_id": "S_G2", "domain": "跨科題組（歷史與制度變遷）", "concept_tag": "臺灣歷史重大地震水利建設與防災演進", "difficulty": "中階", "current_event_ref": "", "stem": "【題組二】回顧了臺灣歷史上對自然災害與水利的治理經驗。下列關於不同歷史時期臺灣面對「水利工程或地震防災」之史實敘述，何者正確？", "options": {"A": "清領前期由政府出資興建嘉南大圳，並強制全臺房屋皆須採用鋼筋混凝土耐震規範。", "B": "日治時期八田與一主持興建烏山頭水庫與嘉南大圳改善農業灌溉，且 1935 年關刀山（新竹－臺中）大地震後促使官方首度將抗震係數納入建築法規。", "C": "1999 年 921 集集大地震發生於臺灣清領時期，導致鄭成功決定將首府遷往臺北。", "D": "戰後臺灣因完全沒有地震與颱風災害，直到 2026 年才首次制定任何防災相關法律。"}, "answer": "B", "explanation": "日治時期（1920–1930 年代）八田與一設計嘉南大圳及烏山頭水庫推行三年輪作，大幅改善嘉南平原旱澇問題；1935 年新竹－臺中（屯子腳／關刀山）大地震造成逾三千人罹難，促成臺灣建築史上首度制定官方防震結構規定；戰後於 2000 年（921 地震後）正式制定施行《災害防救法》，選 (B)。", "trap_note": "臺灣地震法制史里程碑：1935 年（日治中部大地震）→ 首度訂定建築耐震規定；1999 年（921 大地震）→ 2000 年正式制定施行《災害防救法》！"}, {"number": 20, "group_id": "S_G2", "domain": "跨科題組（公民公共政策）", "concept_tag": "修法增訂災後復原假與政府職責（2026 時事）", "difficulty": "中階", "current_event_ref": "2026 《災害防救法》災後復原假初審", "stem": "【題組二】中立法院內政委員會初審通過在《災害防救法》增訂每年最高 5 日的「災後復原假」，讓居住或工作地受重大災害影響的勞工得以清理家園、辦理保險理賠與重建生活。從現代福利國家與公共政策角度觀之，這項修法主要體現了政府的哪一項角色與價值？", "options": {"A": "透過法律制度保障勞工在不可抗力天災後的生存尊嚴與工作權，展現社會安全網與政府積極維護基本人權的責任。", "B": "強制要求所有未受災的民間企業必須無限期停業，藉此降低全國的電力消耗。", "C": "由政府單方面取代司法法院，直接判決颱風與地震必須賠償民眾所有金錢損失。", "D": "將所有天災救助責任完全推給外國政府與民間慈善團體，徹底免除本國政府預算支出。"}, "answer": "A", "explanation": "過去法定僅有「天然災害發生期間」之停班規定，災害退去後民眾往往須自行請特休或事假清理家園。修法增訂「災後復原假」係以國家法律強制力協調勞資風險分擔，保障受災勞工不因清理家園而喪失工作或遭懲處，體現現代政府保障人權與社會安全網的積極職能，選 (A)。", "trap_note": "會考公民公共政策題抓「制度平衡點」：在災害衝擊下兼顧「人民生命財產復原」與「勞工工作權保障」！"}]};
+const GRADE_THRESHOLDS = [[0.94, "A++", "精熟（頂標）"], [0.88, "A+", "精熟（前標）"], [0.82, "A", "精熟"], [0.72, "B++", "基礎（中上）"], [0.58, "B+", "基礎（中段）"], [0.39, "B", "基礎"], [0.0, "C", "待加強"]];
+
+const state = {
+  answers: {},
+  flagged: {},
+  submitted: false,
+  wrongOnly: false,
+  fontSize: 16,
+  remainingSec: (EXAM.suggested_minutes || 40) * 60,
+  timerId: null
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function changeFont(delta) {
+  state.fontSize = Math.max(13, Math.min(22, state.fontSize + delta));
+  document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+function startTimer() {
+  if (state.timerId) clearInterval(state.timerId);
+  state.timerId = setInterval(() => {
+    if (state.submitted) return;
+    if (state.remainingSec > 0) state.remainingSec--;
+    const m = Math.floor(state.remainingSec / 60);
+    const s = state.remainingSec % 60;
+    document.getElementById("timerDisplay").textContent =
+      `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }, 1000);
+}
+
+function stripHtml(htmlStr) {
+  const div = document.createElement("div");
+  div.innerHTML = htmlStr || "";
+  return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
+}
+
+function renderExam() {
+  document.getElementById("examIntro").textContent = EXAM.intro || "";
+  const meta = document.getElementById("introMeta");
+  meta.innerHTML = `
+    <span class="meta-tag">📅 日期：${EXAM.date}</span>
+    <span class="meta-tag">📚 科目：${EXAM.subject}科</span>
+    <span class="meta-tag">📝 總題數：${EXAM.questions.length} 題</span>
+    <span class="meta-tag">⏱ 建議時間：${EXAM.suggested_minutes || 40} 分鐘</span>
+    <span class="meta-tag">📰 本週時事融合題：${EXAM.questions.filter(q => q.current_event_ref).length} 題</span>
+  `;
+
+  const navGrid = document.getElementById("navGrid");
+  navGrid.innerHTML = "";
+  EXAM.questions.forEach(q => {
+    const btn = document.createElement("button");
+    btn.className = "nav-dot";
+    btn.id = `nav-${q.number}`;
+    btn.textContent = q.number;
+    btn.onclick = () => document.getElementById(`qcard-${q.number}`).scrollIntoView({behavior:"smooth", block:"center"});
+    navGrid.appendChild(btn);
+  });
+
+  const root = document.getElementById("questionsRoot");
+  root.innerHTML = "";
+
+  const renderedGroups = new Set();
+  const groupMap = {};
+  (EXAM.groups || []).forEach(g => groupMap[g.id] = g);
+
+  EXAM.questions.forEach(q => {
+    if (q.group_id && !renderedGroups.has(q.group_id) && groupMap[q.group_id]) {
+      renderedGroups.add(q.group_id);
+      const g = groupMap[q.group_id];
+      const gDiv = document.createElement("section");
+      gDiv.className = "group-banner";
+      gDiv.id = `group-${g.id}`;
+      gDiv.innerHTML = `
+        <div class="group-title">📖 ${g.title}</div>
+        <div class="passage-box">${g.content_html}</div>
+      `;
+      root.appendChild(gDiv);
+    }
+
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.id = `qcard-${q.number}`;
+    const eventBadge = q.current_event_ref ? `<span class="q-tag">📰 時事：${q.current_event_ref}</span>` : "";
+    const diffBadge = q.difficulty ? `<span class="q-tag">難度：${q.difficulty}</span>` : "";
+
+    let optsHtml = "";
+    ["A", "B", "C", "D"].forEach(letter => {
+      optsHtml += `
+        <label class="opt-label" id="opt-${q.number}-${letter}">
+          <input type="radio" name="q_${q.number}" value="${letter}" onchange="selectAnswer(${q.number}, '${letter}')">
+          <span><strong>(${letter})</strong> ${q.options[letter]}</span>
+        </label>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-num-badge">
+          <span>第 ${q.number} 題</span>
+          <div class="q-tags">
+            <span class="q-tag">${q.domain}</span>
+            <span class="q-tag">${q.concept_tag}</span>
+            ${diffBadge}
+            ${eventBadge}
+          </div>
+        </div>
+        <button class="flag-btn" id="flag-${q.number}" onclick="toggleFlag(${q.number})">☆ 標記待查</button>
+      </div>
+      <div class="q-stem">${q.stem}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explanation" id="exp-${q.number}"></div>
+    `;
+    root.appendChild(card);
+  });
+
+  updateProgress();
+  startTimer();
+}
+
+function selectAnswer(num, letter) {
+  if (state.submitted) return;
+  state.answers[num] = letter;
+  ["A", "B", "C", "D"].forEach(l => {
+    const el = document.getElementById(`opt-${num}-${l}`);
+    if (el) el.classList.toggle("selected", l === letter);
+  });
+  const nav = document.getElementById(`nav-${num}`);
+  if (nav) nav.classList.add("answered");
+  updateProgress();
+}
+
+function toggleFlag(num) {
+  state.flagged[num] = !state.flagged[num];
+  const btn = document.getElementById(`flag-${num}`);
+  btn.classList.toggle("active", state.flagged[num]);
+  btn.textContent = state.flagged[num] ? "★ 已標記待查" : "☆ 標記待查";
+  const nav = document.getElementById(`nav-${num}`);
+  nav.classList.toggle("flagged", state.flagged[num]);
+  if (state.submitted) refreshExportPrompt();
+}
+
+function updateProgress() {
+  const total = EXAM.questions.length;
+  const done = Object.keys(state.answers).length;
+  document.getElementById("progressDisplay").textContent = `${done} / ${total}`;
+  document.getElementById("bottomStatus").textContent =
+    state.submitted ? "已完成批改，可複製錯題給 Gemini 複習" : `已作答 ${done} / ${total} 題`;
+}
+
+function calcGrade(rate) {
+  for (const [minRate, grade, desc] of GRADE_THRESHOLDS) {
+    if (rate >= minRate) return { grade, desc };
+  }
+  return { grade: "C", desc: "待加強" };
+}
+
+function submitExam() {
+  const total = EXAM.questions.length;
+  const done = Object.keys(state.answers).length;
+  if (done < total) {
+    const ok = confirm(`還有 ${total - done} 題尚未作答，確定要直接交卷批改嗎？`);
+    if (!ok) return;
+  }
+
+  state.submitted = true;
+  if (state.timerId) clearInterval(state.timerId);
+
+  let correctCount = 0;
+  const domainStats = {};
+
+  EXAM.questions.forEach(q => {
+    const userAns = state.answers[q.number] || "未作答";
+    const isCorrect = userAns === q.answer;
+    if (isCorrect) correctCount++;
+
+    if (!domainStats[q.domain]) domainStats[q.domain] = { total: 0, correct: 0 };
+    domainStats[q.domain].total++;
+    if (isCorrect) domainStats[q.domain].correct++;
+
+    // Lock inputs and highlight
+    ["A", "B", "C", "D"].forEach(l => {
+      const el = document.getElementById(`opt-${q.number}-${l}`);
+      const inp = el.querySelector("input");
+      inp.disabled = true;
+      el.classList.remove("selected");
+      if (l === q.answer) el.classList.add("correct-opt");
+      else if (l === userAns && !isCorrect) el.classList.add("wrong-opt");
+    });
+
+    const nav = document.getElementById(`nav-${q.number}`);
+    nav.classList.remove("answered");
+    nav.classList.add(isCorrect ? "correct" : "wrong");
+
+    const exp = document.getElementById(`exp-${q.number}`);
+    exp.classList.add("show");
+    exp.innerHTML = `
+      <div class="exp-status ${isCorrect ? 'ok' : 'err'}">
+        ${isCorrect ? '✅ 答對！' : `❌ 答錯（你的作答：${userAns} ｜ 正確答案：${q.answer}）`}
+      </div>
+      <div><strong>【考點】</strong>${q.domain} — ${q.concept_tag}</div>
+      <div style="margin-top:6px;"><strong>【詳解】</strong>${q.explanation}</div>
+      ${q.trap_note ? `<div style="margin-top:6px;color:var(--accent);"><strong>【會考誘答陷阱提醒】</strong>${q.trap_note}</div>` : ""}
+    `;
+  });
+
+  const rate = total > 0 ? correctCount / total : 0;
+  const pct = Math.round(rate * 100);
+  const g = calcGrade(rate);
+
+  document.getElementById("scoreHero").innerHTML = `
+    <div class="stat-box"><div class="stat-val">${correctCount} / ${total}</div><div class="stat-lbl">答對題數</div></div>
+    <div class="stat-box"><div class="stat-val">${pct}%</div><div class="stat-lbl">答對率</div></div>
+    <div class="stat-box"><div class="stat-val">${g.grade}</div><div class="stat-lbl">會考落點預估（${g.desc}）</div></div>
+    <div class="stat-box"><div class="stat-val">${total - correctCount} 題</div><div class="stat-lbl">待補救錯題數</div></div>
+  `;
+
+  let rows = "";
+  Object.entries(domainStats).forEach(([dom, st]) => {
+    const p = Math.round((st.correct / st.total) * 100);
+    rows += `<tr><td>${dom}</td><td>${st.correct} / ${st.total}</td><td>${p}%</td><td>${p < 70 ? '⚠️ 優先補強' : '✅ 穩定'}</td></tr>`;
+  });
+  document.getElementById("domainBreakdown").innerHTML = `
+    <table class="domain-table">
+      <thead><tr><th>領域／單元</th><th>答對題數</th><th>正確率</th><th>診斷建議</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  document.getElementById("resultCard").classList.add("show");
+  document.getElementById("submitBtn").style.display = "none";
+  document.getElementById("resetBtn").style.display = "inline-block";
+  updateProgress();
+  refreshExportPrompt();
+  document.getElementById("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function buildGeminiPrompt() {
+  const includeFlagged = document.getElementById("includeFlagged")?.checked ?? true;
+  const groupMap = {};
+  (EXAM.groups || []).forEach(g => groupMap[g.id] = g);
+
+  const total = EXAM.questions.length;
+  const correctCount = EXAM.questions.filter(q => state.answers[q.number] === q.answer).length;
+  const pct = Math.round((correctCount / total) * 100);
+  const g = calcGrade(correctCount / total);
+
+  const targets = EXAM.questions.filter(q => {
+    const isWrong = (state.answers[q.number] || "未作答") !== q.answer;
+    const isFlagged = !!state.flagged[q.number];
+    return isWrong || (includeFlagged && isFlagged);
+  });
+
+  if (targets.length === 0) {
+    return `你是一位專精台灣 108 課綱「國中教育會考（${EXAM.subject}科）」的金牌一對一家教。
+我今年國三、明年要考國中會考，剛剛做完【${EXAM.title}】拿了滿分（${correctCount}/${total} 題全對，預估等級 ${g.grade}），而且沒有標記不確定的題目！
+請幫我從這份考卷涵蓋的主題（${[...new Set(EXAM.questions.map(q=>q.concept_tag))].join('、')}）中，挑出 3 個會考最容易出現「進階誘答變化題」的觀念，用一問一答的方式出 3 題高難度 A++ 挑戰題考考我，等我作答後再講解！`;
+  }
+
+  const headerPrompt = `你是一位專精台灣 108 課綱「國中教育會考（${EXAM.subject}科）」的金牌一對一家教。
+我今年國三，明年就要參加國中教育會考。以下是我剛做完【${EXAM.title}】後的錯題（以及我沒把握的標記題），請你嚴格按照以下 5 個教學步驟，陪我把觀念徹底糾正：
+
+【對你的教學要求（請務必遵守）】
+1. **先診斷我的錯誤思維**：先根據「我選的答案」和「正確答案」的差異，一針見血指出我可能是哪個觀念搞混、或掉進了哪種會考常見誘答陷阱。
+2. **用國三聽得懂的白話講解解題線索**：不要只照唸制式詳解！請帶我抓出題幹關鍵字／圖表數據／文意轉折，一步步推導正確答案，並簡要說明其他錯誤選項錯在哪。
+3. **觀念對照表或記憶口訣**：針對這題背後的核心考點，幫我整理一個「30 秒能看懂的小表格或口訣」，避免下次再錯。
+4. **互動式過關檢驗（最重要！）**：請**一次只講解 1 題**（不要一次把全部錯題一口氣寫完！），每講完 1 題後，請立刻出 1 題「同觀念的會考等級四選一類題」考我，等我回覆答案並確認我真的懂了，再進入下一題。
+5. **最後總結弱點處方籤**：等所有錯題都複習過關後，請幫我總結這份考卷我最容易錯的 3 個觀念盲點，以及考前必記重點。
+
+==================================================
+【本次測驗成績概況】
+- 測驗名稱：${EXAM.title}
+- 測驗日期：${EXAM.date}
+- 科目：國中會考「${EXAM.subject}科」
+- 成績：${correctCount} / ${total} 題（答對率 ${pct}%，預估會考落點：${g.grade}）
+- 本次匯出待糾正題數：${targets.length} 題
+==================================================
+`;
+
+  let body = "";
+  targets.forEach((q, idx) => {
+    const userAns = state.answers[q.number] || "未作答";
+    const userAnsText = q.options[userAns] ? `(${userAns}) ${stripHtml(q.options[userAns])}` : "未作答";
+    const correctAnsText = `(${q.answer}) ${stripHtml(q.options[q.answer])}`;
+    const statusTag = userAns === q.answer ? "【標記不確定但猜對】" : "【答錯】";
+    let groupContext = "";
+    if (q.group_id && groupMap[q.group_id]) {
+      groupContext = `
+[題組閱讀材料 — ${groupMap[q.group_id].title}]
+${stripHtml(groupMap[q.group_id].content_html)}
+`;
+    }
+    const trapText = q.trap_note ? stripHtml(q.trap_note) : "請協助診斷學生混淆的核心觀念與誘答陷阱";
+    body += `
+--- 第 ${idx + 1} 題待糾正（原卷第 ${q.number} 題）${statusTag} ---
+領域／核心考點：${q.domain} ／ ${q.concept_tag}${q.current_event_ref ? '（時事結合：' + q.current_event_ref + '）' : ''}${groupContext}
+題目：${stripHtml(q.stem)}
+完整選項：
+(A) ${stripHtml(q.options.A)}
+(B) ${stripHtml(q.options.B)}
+(C) ${stripHtml(q.options.C)}
+(D) ${stripHtml(q.options.D)}
+▶ 我的錯誤／作答選項：${userAnsText}
+▶ 正確答案：${correctAnsText}
+▶ 觀念盲點提示：${trapText}
+▶ 原卷解析重點：${stripHtml(q.explanation)}
+`;
+  });
+
+  return headerPrompt + body + `
+請先從「第 1 題待糾正」開始以蘇格拉底式提問帶我診斷觀念盲點，講解完後出 1 題類題考我！`;
+}
+
+function refreshExportPrompt() {
+  const box = document.getElementById("promptPreview");
+  if (box) box.value = buildGeminiPrompt();
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("aria-hidden", "true");
+  ta.style.position = "fixed";
+  ta.style.top = "0";
+  ta.style.left = "-9999px";
+  ta.style.width = "2em";
+  ta.style.height = "2em";
+  ta.style.padding = "0";
+  ta.style.border = "none";
+  ta.style.outline = "none";
+  ta.style.boxShadow = "none";
+  ta.style.background = "transparent";
+  ta.style.fontSize = "16px";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+
+  // iPadOS / iOS Safari 相容選取寫法
+  ta.contentEditable = true;
+  ta.readOnly = false;
+  ta.focus();
+  ta.select();
+  try {
+    ta.setSelectionRange(0, text.length);
+  } catch (e) {}
+
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyWrongPrompt() {
+  const text = buildGeminiPrompt();
+  let copied = false;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (err) {
+      copied = fallbackCopyText(text);
+    }
+  } else {
+    copied = fallbackCopyText(text);
+  }
+
+  if (copied) {
+    showToast("✅ 已複製錯題與家教提示詞！可直接貼給 Gemini 觀念除錯家教");
+  } else {
+    const box = document.getElementById("promptPreview");
+    if (box) {
+      box.readOnly = false;
+      box.focus();
+      box.select();
+      try { box.setSelectionRange(0, box.value.length); } catch (e) {}
+      try { copied = document.execCommand("copy"); } catch (e) {}
+      box.readOnly = true;
+    }
+    showToast(copied ? "✅ 已複製錯題與家教提示詞！" : "⚠️ 請長按下方文字框全選複製，或改點「下載錯題 TXT 檔」");
+  }
+}
+
+function downloadWrongPrompt() {
+  const text = buildGeminiPrompt();
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${EXAM.date}_${EXAM.subject}_會考錯題給Gemini複習.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("💾 已下載錯題 TXT 檔！");
+}
+
+function toggleWrongOnly() {
+  state.wrongOnly = !state.wrongOnly;
+  EXAM.questions.forEach(q => {
+    const card = document.getElementById(`qcard-${q.number}`);
+    const isCorrect = state.answers[q.number] === q.answer;
+    if (state.wrongOnly && isCorrect && !state.flagged[q.number]) {
+      card.style.display = "none";
+    } else {
+      card.style.display = "block";
+    }
+  });
+  showToast(state.wrongOnly ? "🔍 目前僅顯示錯題與標記題" : "📋 已顯示全部題目");
+}
+
+function resetExam() {
+  if (!confirm("確定要清除作答紀錄並重新作答嗎？")) return;
+  state.answers = {};
+  state.flagged = {};
+  state.submitted = false;
+  state.wrongOnly = false;
+  state.remainingSec = (EXAM.suggested_minutes || 40) * 60;
+  document.getElementById("resultCard").classList.remove("show");
+  document.getElementById("submitBtn").style.display = "inline-block";
+  document.getElementById("resetBtn").style.display = "none";
+  renderExam();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+renderExam();
+</script>
+</body>
+</html>
